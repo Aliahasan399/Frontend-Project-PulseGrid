@@ -3,8 +3,6 @@ import { resolve } from 'node:path';
 import react from '@vitejs/plugin-react';
 import { defineConfig, type Plugin } from 'vite';
 
-const GITHUB_PAGES_BASE = '/Frontend-Project-PulseGrid/';
-
 /**
  * Production-only release plugin. GitHub Pages cannot send custom HTTP headers,
  * so the CSP is embedded as a meta policy and an SPA 404 fallback is emitted.
@@ -47,7 +45,8 @@ function releasePagesPlugin(): Plugin {
 }
 
 export default defineConfig(() => {
-  const base = process.env.PULSEGRID_BASE ?? (process.env.GITHUB_ACTIONS === 'true' ? GITHUB_PAGES_BASE : '/');
+  // Deployment workflows opt in explicitly; local dev, CI E2E and local previews serve from '/'.
+  const base = process.env.PULSEGRID_BASE ?? '/';
   return {
     base,
     plugins: [react(), releasePagesPlugin()],

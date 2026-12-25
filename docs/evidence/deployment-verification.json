@@ -1,0 +1,320 @@
+{
+  "label": "deployment",
+  "url": "https://aliahasan399.github.io/Frontend-Project-PulseGrid/",
+  "startedAt": "2026-12-25T08:38:01.541Z",
+  "browser": "Chrome 159.0.8154.113 (headless, Playwright channel chrome)",
+  "checks": [
+    {
+      "name": "Root URL responds with HTTP 200",
+      "pass": true,
+      "detail": "status 200"
+    },
+    {
+      "name": "Root HTML has title and root mount",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "CSP meta policy present in HTML",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "Theme init script and hashed assets use base path",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "Hashed JS asset loads with JavaScript content type",
+      "pass": true,
+      "detail": "status 200; cache max-age=600"
+    },
+    {
+      "name": "Unknown nested route status observed",
+      "pass": true,
+      "detail": "recorded per route below"
+    },
+    {
+      "name": "Route / renders \"Operations overview\"",
+      "pass": true,
+      "detail": "HTTP 200, got \"Operations overview\""
+    },
+    {
+      "name": "Route /command-center renders \"Operations overview\"",
+      "pass": true,
+      "detail": "HTTP 404, got \"Operations overview\""
+    },
+    {
+      "name": "Route /markets renders \"Market Intelligence\"",
+      "pass": true,
+      "detail": "HTTP 404, got \"Market Intelligence\""
+    },
+    {
+      "name": "Route /infrastructure renders \"Infrastructure Observatory\"",
+      "pass": true,
+      "detail": "HTTP 404, got \"Infrastructure Observatory\""
+    },
+    {
+      "name": "Route /infrastructure/payments-api renders \"Payments API\"",
+      "pass": true,
+      "detail": "HTTP 404, got \"Payments API\""
+    },
+    {
+      "name": "Nested route refresh keeps rendering Payments API",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "Route /stream renders \"Stream Explorer\"",
+      "pass": true,
+      "detail": "HTTP 404, got \"Stream Explorer\""
+    },
+    {
+      "name": "Route /alerts renders \"Alert Center\"",
+      "pass": true,
+      "detail": "HTTP 404, got \"Alert Center\""
+    },
+    {
+      "name": "Route /incidents renders \"Incident Management\"",
+      "pass": true,
+      "detail": "HTTP 404, got \"Incident Management\""
+    },
+    {
+      "name": "Route /replay renders \"Session Replay\"",
+      "pass": true,
+      "detail": "HTTP 404, got \"Session Replay\""
+    },
+    {
+      "name": "Route /performance renders \"Performance Laboratory\"",
+      "pass": true,
+      "detail": "HTTP 404, got \"Performance Laboratory\""
+    },
+    {
+      "name": "Route /settings renders \"Workspace settings\"",
+      "pass": true,
+      "detail": "HTTP 404, got \"Workspace settings\""
+    },
+    {
+      "name": "Route /engineering renders \"How PulseGrid works\"",
+      "pass": true,
+      "detail": "HTTP 404, got \"How PulseGrid works\""
+    },
+    {
+      "name": "Route /not-a-real-route renders \"Page not found\"",
+      "pass": true,
+      "detail": "HTTP 404, got \"Page not found\""
+    },
+    {
+      "name": "Synthetic worker starts and topbar reports Live",
+      "pass": true,
+      "detail": "Live · 1,199/s stream. Activate to pause."
+    },
+    {
+      "name": "Command Center Canvas charts render",
+      "pass": true,
+      "detail": "2 canvases"
+    },
+    {
+      "name": "Internal navigation to Market Intelligence works",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "Market chart renders with live worker data",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "Virtualised Stream Explorer renders worker-sampled rows",
+      "pass": true,
+      "detail": "26 DOM rows"
+    },
+    {
+      "name": "Browser Back returns to Market Intelligence",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "Browser Forward returns to Stream Explorer",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "Traffic Spike trigger produces a real evaluated alert",
+      "pass": true,
+      "detail": "HIGH Payments API P95 breach ACTIVE just now Payments API: API P95 latency reached 718.5 ms. Rule: API P95 latency > 480 ms for 3s"
+    },
+    {
+      "name": "Alert acknowledgement updates inbox",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "Alert auto-opens a linked incident",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "Incident can be assigned, noted, advanced and resolved",
+      "pass": false,
+      "detail": ""
+    },
+    {
+      "name": "Incident changes persist after reload",
+      "pass": false,
+      "detail": ""
+    },
+    {
+      "name": "Performance Laboratory completes a measured worker run",
+      "pass": true,
+      "detail": "processed 999/s of 1000/s requested"
+    },
+    {
+      "name": "Session Replay plays, pauses and scrubs recorded frames",
+      "pass": true,
+      "detail": "played to 00:01, scrubbed to 00:30"
+    },
+    {
+      "name": "Light theme can be enabled",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "Dark theme restored",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "Mobile layout has no page-level horizontal overflow",
+      "pass": true,
+      "detail": "overflow 0px"
+    },
+    {
+      "name": "Mobile bottom navigation is visible",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "Mobile bottom navigation opens Market Intelligence",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "No unexpected console errors in production",
+      "pass": true,
+      "detail": "0 unexpected, 21 expected document 404 fallbacks"
+    },
+    {
+      "name": "No uncaught page errors in production",
+      "pass": true,
+      "detail": "0 errors"
+    },
+    {
+      "name": "No failed asset or worker requests",
+      "pass": false,
+      "detail": "1 failed"
+    }
+  ],
+  "routes": [
+    {
+      "route": "/",
+      "status": 200,
+      "heading": "Operations overview"
+    },
+    {
+      "route": "/command-center",
+      "status": 404,
+      "heading": "Operations overview"
+    },
+    {
+      "route": "/markets",
+      "status": 404,
+      "heading": "Market Intelligence"
+    },
+    {
+      "route": "/infrastructure",
+      "status": 404,
+      "heading": "Infrastructure Observatory"
+    },
+    {
+      "route": "/infrastructure/payments-api",
+      "status": 404,
+      "heading": "Payments API"
+    },
+    {
+      "route": "/stream",
+      "status": 404,
+      "heading": "Stream Explorer"
+    },
+    {
+      "route": "/alerts",
+      "status": 404,
+      "heading": "Alert Center"
+    },
+    {
+      "route": "/incidents",
+      "status": 404,
+      "heading": "Incident Management"
+    },
+    {
+      "route": "/replay",
+      "status": 404,
+      "heading": "Session Replay"
+    },
+    {
+      "route": "/performance",
+      "status": 404,
+      "heading": "Performance Laboratory"
+    },
+    {
+      "route": "/settings",
+      "status": 404,
+      "heading": "Workspace settings"
+    },
+    {
+      "route": "/engineering",
+      "status": 404,
+      "heading": "How PulseGrid works"
+    },
+    {
+      "route": "/not-a-real-route",
+      "status": 404,
+      "heading": "Page not found"
+    }
+  ],
+  "headers": {
+    "status": 200,
+    "strictTransportSecurity": "max-age=31556952",
+    "cacheControl": "max-age=600",
+    "contentType": "text/html; charset=utf-8",
+    "server": "GitHub.com",
+    "contentSecurityPolicyHeader": null,
+    "xContentTypeOptions": null,
+    "referrerPolicy": null,
+    "permissionsPolicy": null
+  },
+  "assetHeaders": {
+    "url": "https://aliahasan399.github.io/Frontend-Project-PulseGrid/assets/index-BEG_imjy.js",
+    "status": 200,
+    "cacheControl": "max-age=600",
+    "contentType": "application/javascript; charset=utf-8"
+  },
+  "notes": [
+    "GitHub Pages serves 404.html (HTTP 404) for SPA deep links; the app still boots and renders the correct route."
+  ],
+  "benchmarkSmoke": {
+    "requestedRate": 1000,
+    "generatedRate": 999,
+    "processedRate": 999,
+    "droppedEvents": 0
+  },
+  "consoleErrors": [],
+  "expectedDocumentFallback404s": 21,
+  "pageErrors": [],
+  "failedRequests": [
+    "https://aliahasan399.github.io/Frontend-Project-PulseGrid/assets/jetbrains-mono-greek-wght-normal-Bw9x6K1M.woff2 :: net::ERR_ABORTED"
+  ],
+  "finishedAt": "2026-12-25T08:38:42.140Z",
+  "passed": 39,
+  "failed": 3
+}

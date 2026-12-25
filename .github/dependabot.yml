@@ -37,6 +37,10 @@ updates:
           - echarts
           - lightweight-charts
           - '@tanstack/react-virtual'
+    ignore:
+      # TypeScript 7.x is not yet supported by typescript-eslint 8.x (peer <6.1.0).
+      - dependency-name: typescript
+        versions: ['>=6.1.0']
     labels:
       - dependencies
     commit-message:

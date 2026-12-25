@@ -100,6 +100,8 @@ jobs:
 
       - name: Build production bundle
         run: pnpm build
+        env:
+          PULSEGRID_BASE: /
 
       - name: Run Playwright tests and axe accessibility scans
         run: pnpm exec playwright test --project=${{ matrix.browser }}
