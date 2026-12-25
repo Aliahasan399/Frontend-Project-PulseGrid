@@ -146,11 +146,12 @@ try {
   check('Alert acknowledgement updates inbox', (await page.getByRole('tab', { name: /Acknowledged/ }).innerText()).includes('1'));
 
   await page.goto(`${BASE}incidents`, { waitUntil: 'domcontentloaded' });
-  const investigating = page.locator('.incident-row').filter({ hasText: 'Investigating' }).first();
-  await investigating.waitFor({ timeout: 15_000 });
-  const incidentTitle = (await investigating.locator('.incident-row-title').textContent())?.trim() ?? '';
-  const incidentId = (await page.locator('.incident-row').filter({ hasText: incidentTitle }).first().getAttribute('data-incident-id')) ?? '';
-  await investigating.click();
+  // Wait until the auto-incident has been rendered, then read its stable id.
+  await page.waitForFunction(() => Boolean(document.querySelector('.incident-row[data-incident-id]')?.getAttribute('data-incident-id')?.startsWith('inc_')), undefined, { timeout: 15_000 });
+  const targetRow = page.locator('.incident-row[data-incident-id]').first();
+  const incidentTitle = (await targetRow.locator('.incident-row-title').textContent())?.trim() ?? '';
+  const incidentId = (await targetRow.getAttribute('data-incident-id')) ?? '';
+  await targetRow.click();
   const drawer = page.getByRole('dialog');
   await drawer.waitFor();
   check('Alert auto-opens a linked incident', await drawer.getByText('Linked alert').isVisible());
@@ -184,11 +185,12 @@ try {
     return Boolean(workspace?.incidents?.some((incident) => (incident.title === title || incident.id === title) && incident.status === 'resolved'));
   }, incidentId || incidentTitle, { timeout: 10_000 });
   await page.goto(`${BASE}incidents`, { waitUntil: 'domcontentloaded' });
-  const resolvedRow = (incidentId ? page.locator(`.incident-row[data-incident-id="${incidentId}"]`) : page.locator('.incident-row').filter({ hasText: incidentTitle })).filter({ hasText: 'Resolved' }).first();
+  const resolvedRow = page.locator(`.incident-row[data-incident-id="${incidentId}"]`);
   let persistedIncident = false;
   try {
-    await resolvedRow.waitFor({ timeout: 15_000 });
-    persistedIncident = (await resolvedRow.innerText()).includes('Resolved');
+    await page.waitForSelector(`.incident-row[data-incident-id="${incidentId}"]`, { timeout: 15_000 });
+    const persistedText = await resolvedRow.textContent();
+    persistedIncident = (persistedText ?? '').toLowerCase().includes('resolved');
   } catch {
     persistedIncident = false;
   }

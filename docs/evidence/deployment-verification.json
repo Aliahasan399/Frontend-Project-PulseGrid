@@ -1,7 +1,7 @@
 {
   "label": "deployment",
   "url": "https://aliahasan399.github.io/Frontend-Project-PulseGrid/",
-  "startedAt": "2026-12-25T11:42:44.470Z",
+  "startedAt": "2026-12-25T12:04:17.080Z",
   "browser": "Chrome 159.0.8154.113 (headless, Playwright channel chrome)",
   "checks": [
     {
@@ -102,7 +102,7 @@
     {
       "name": "Synthetic worker starts and topbar reports Live",
       "pass": true,
-      "detail": "Live · 1,202/s stream. Activate to pause."
+      "detail": "Live · 1,203/s stream. Activate to pause."
     },
     {
       "name": "Command Center Canvas charts render",
@@ -137,7 +137,7 @@
     {
       "name": "Traffic Spike trigger produces a real evaluated alert",
       "pass": true,
-      "detail": "HIGH Payments API P95 breach ACTIVE just now Payments API: API P95 latency reached 720.1 ms. Rule: API P95 latency > 480 ms for 3s"
+      "detail": "HIGH Payments API P95 breach ACTIVE just now Payments API: API P95 latency reached 712.2 ms. Rule: API P95 latency > 480 ms for 3s"
     },
     {
       "name": "Alert acknowledgement updates inbox",
@@ -156,13 +156,13 @@
     },
     {
       "name": "Incident changes persist after reload",
-      "pass": false,
+      "pass": true,
       "detail": ""
     },
     {
       "name": "Performance Laboratory completes a measured worker run",
       "pass": true,
-      "detail": "processed 998/s of 1000/s requested"
+      "detail": "processed 999/s of 1000/s requested"
     },
     {
       "name": "Session Replay plays, pauses and scrubs recorded frames",
@@ -289,7 +289,7 @@
     "permissionsPolicy": null
   },
   "assetHeaders": {
-    "url": "https://aliahasan399.github.io/Frontend-Project-PulseGrid/assets/index-_noZ6QGD.js",
+    "url": "https://aliahasan399.github.io/Frontend-Project-PulseGrid/assets/index-CqY5Z93W.js",
     "status": 200,
     "cacheControl": "max-age=600",
     "contentType": "application/javascript; charset=utf-8"
@@ -299,8 +299,8 @@
   ],
   "benchmarkSmoke": {
     "requestedRate": 1000,
-    "generatedRate": 998,
-    "processedRate": 998,
+    "generatedRate": 999,
+    "processedRate": 999,
     "droppedEvents": 0
   },
   "consoleErrors": [],
@@ -310,7 +310,7 @@
   "abortedNavigationRequests": [
     "https://aliahasan399.github.io/Frontend-Project-PulseGrid/assets/jetbrains-mono-greek-wght-normal-Bw9x6K1M.woff2 :: net::ERR_ABORTED"
   ],
-  "finishedAt": "2026-12-25T11:43:16.175Z",
-  "passed": 40,
-  "failed": 1
+  "finishedAt": "2026-12-25T12:04:50.480Z",
+  "passed": 41,
+  "failed": 0
 }
