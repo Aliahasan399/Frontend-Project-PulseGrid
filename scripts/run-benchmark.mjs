@@ -133,7 +133,7 @@ for (const [mode, rate, duration] of plan) {
   const run = mode === 'optimized' ? await runOptimized(rate, duration) : await runNaive(rate, duration);
   measured.push(run);
   console.log(
-    `requested ${run.requestedRate}/s → generated ${run.generatedRate}/s, processed ${run.processedRate}/s, p95 ${run.p95ProcessingUs.toFixed(2)} µs, display ${run.avgEventToDisplayMs.toFixed(2)} ms, fps ${run.avgFps}, dropped ${run.droppedEvents}`,
+    `requested ${run.requestedRate}/s → generated ${run.generatedRate}/s, processed ${run.processedRate}/s, p95 ${run.p95ProcessingUs.toFixed(2)} µs, display ${run.avgPublicationToHandlerMs.toFixed(2)} ms, fps ${run.avgFps}, dropped ${run.droppedEvents}`,
   );
   await page.waitForTimeout(300);
 }
@@ -174,8 +174,8 @@ const headers = [
   'p50_processing_us',
   'p95_processing_us',
   'p99_processing_us',
-  'avg_event_to_display_ms',
-  'p95_event_to_display_ms',
+  'avg_publish_to_handler_ms',
+  'p95_publish_to_handler_ms',
   'avg_fps',
   'min_fps',
   'long_tasks',
@@ -203,8 +203,8 @@ const rows = measured.map((run) => [
   run.p50ProcessingUs,
   run.p95ProcessingUs,
   run.p99ProcessingUs,
-  run.avgEventToDisplayMs,
-  run.p95EventToDisplayMs,
+  run.avgPublicationToHandlerMs,
+  run.p95PublicationToHandlerMs,
   run.avgFps,
   run.minFps,
   run.longTasks,

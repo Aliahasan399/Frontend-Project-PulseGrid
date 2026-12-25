@@ -205,8 +205,18 @@ canvas {
   }
 }
 
+@keyframes page-rise {
+  from {
+    transform: translateY(6px);
+  }
+  to {
+    transform: translateY(0);
+  }
+}
+
+/* Page entry never animates opacity, so text contrast is stable from the first frame. */
 .page-enter {
-  animation: rise-in 280ms var(--ease) both;
+  animation: page-rise 240ms var(--ease) both;
 }
 
 @keyframes live-pulse {

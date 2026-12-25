@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from 'react';
+import { useMemo, useState } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
 import {
   ArrowDownRight,
@@ -219,17 +219,16 @@ export default function MarketsPage() {
     [palette, portfolio.rows, preferences.chartAnimations],
   );
 
-  useEffect(() => {
-    if (!positionModalOpen) return;
+  const openPositionModal = () => {
+    // Initialise the form synchronously before opening so fast input can never race an effect.
+    const existing = preferences.portfolio.find((position) => position.symbol === selectedSymbol);
     setPositionError(null);
     setEditingSymbol(null);
     setPositionSymbol(selectedSymbol);
-    const existing = preferences.portfolio.find((position) => position.symbol === selectedSymbol);
     setPositionQuantity(existing ? String(existing.quantity) : '10');
     setPositionPrice(existing ? String(existing.averagePrice) : String(selectedQuote?.price ?? selectedDefinition.basePrice));
-    // Only initialise when the modal opens; stream ticks must not overwrite user input.
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [positionModalOpen]);
+    setPositionModalOpen(true);
+  };
 
   const loadPositionForEdit = (position: PortfolioPosition) => {
     setEditingSymbol(position.symbol);
@@ -296,7 +295,7 @@ export default function MarketsPage() {
         </div>
         <div className="page-head-actions">
           <Badge tone="accent" dot>Simulated session</Badge>
-          <Button icon={Briefcase} onClick={() => setPositionModalOpen(true)}>
+          <Button icon={Briefcase} onClick={openPositionModal}>
             Manage portfolio
           </Button>
         </div>
@@ -467,7 +466,7 @@ export default function MarketsPage() {
                   >
                     <BellPlus size={13} aria-hidden="true" /> Set price alert
                   </Link>
-                  <Button size="sm" icon={Briefcase} onClick={() => setPositionModalOpen(true)}>
+                  <Button size="sm" icon={Briefcase} onClick={openPositionModal}>
                     Portfolio
                   </Button>
                 </div>
@@ -567,7 +566,7 @@ export default function MarketsPage() {
             title="Portfolio"
             subtitle="Unrealised profit and loss is marked against the latest simulated quote."
             actions={
-              <Button size="sm" icon={Plus} onClick={() => setPositionModalOpen(true)}>
+              <Button size="sm" icon={Plus} onClick={openPositionModal}>
                 Positions
               </Button>
             }
@@ -579,7 +578,7 @@ export default function MarketsPage() {
                 title="No simulated positions"
                 description="Add a synthetic holding to track quantity, average purchase price, unrealised P/L and allocation."
                 action={
-                  <Button variant="primary" size="sm" icon={Plus} onClick={() => setPositionModalOpen(true)}>
+                  <Button variant="primary" size="sm" icon={Plus} onClick={openPositionModal}>
                     Add position
                   </Button>
                 }

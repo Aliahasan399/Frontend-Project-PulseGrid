@@ -497,7 +497,7 @@ export interface BenchmarkSample {
   p95Us: number;
   bufferUtilization: number;
   dropped: number;
-  eventToDisplayMs: number;
+  publicationToHandlerMs: number;
   fps: number;
 }
 
@@ -528,8 +528,8 @@ export interface BenchmarkProgress {
   p50ProcessingUs: number;
   p95ProcessingUs: number;
   p99ProcessingUs: number;
-  avgEventToDisplayMs: number;
-  p95EventToDisplayMs: number;
+  avgPublicationToHandlerMs: number;
+  p95PublicationToHandlerMs: number;
   generatedRate: number;
   receivedRate: number;
   processedRate: number;
@@ -561,8 +561,8 @@ export interface BenchmarkRunResult {
   p50ProcessingUs: number;
   p95ProcessingUs: number;
   p99ProcessingUs: number;
-  avgEventToDisplayMs: number;
-  p95EventToDisplayMs: number;
+  avgPublicationToHandlerMs: number;
+  p95PublicationToHandlerMs: number;
   avgFps: number;
   minFps: number;
   longTasks: number;

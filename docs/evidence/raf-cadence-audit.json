@@ -1,0 +1,84 @@
+{
+  "kind": "pulsegrid.raf-cadence-audit",
+  "measuredAt": "2026-12-25T09:13:14.376Z",
+  "method": "2500 ms requestAnimationFrame timestamp collection on about:blank and on the production /performance route; headless browsers; 1440x900 viewport.",
+  "conclusion": "Headless Chromium-based browsers emit requestAnimationFrame callbacks at their own internal cadence (~75 Hz) on this machine, independent of PulseGrid. The metric is therefore reported as rAF callback cadence approximation, not paint duration or guaranteed user-display FPS.",
+  "results": [
+    {
+      "browser": "Chrome 159 (installed, headless)",
+      "version": "159.0.8154.113",
+      "blank": {
+        "frames": 183,
+        "elapsedMs": 2506.6,
+        "fps": 72.6083140509056,
+        "medianDeltaMs": 13.300000000000068,
+        "p95DeltaMs": 13.400000000000091
+      },
+      "performancePage": {
+        "frames": 189,
+        "elapsedMs": 2506.6,
+        "fps": 75.0019947339025,
+        "medianDeltaMs": 13.300000000000182,
+        "p95DeltaMs": 13.400000000000091
+      },
+      "appError": null
+    },
+    {
+      "browser": "Edge 159 (installed, headless)",
+      "version": "159.0.4402.78",
+      "blank": {
+        "frames": 181,
+        "elapsedMs": 2479.9,
+        "fps": 72.5835719182225,
+        "medianDeltaMs": 13.300000000000068,
+        "p95DeltaMs": 13.400000000000091
+      },
+      "performancePage": {
+        "frames": 189,
+        "elapsedMs": 2506.5999999999995,
+        "fps": 75.00199473390252,
+        "medianDeltaMs": 13.300000000000182,
+        "p95DeltaMs": 13.400000000000091
+      },
+      "appError": null
+    },
+    {
+      "browser": "Firefox (Playwright bundled, headless)",
+      "version": "162.0.1",
+      "blank": {
+        "frames": 181,
+        "elapsedMs": 2505.8000000000006,
+        "fps": 71.83334663580492,
+        "medianDeltaMs": 13.33999999999969,
+        "p95DeltaMs": 13.340000000000146
+      },
+      "performancePage": {
+        "frames": 188,
+        "elapsedMs": 2493.08,
+        "fps": 75.0076210951915,
+        "medianDeltaMs": 13.340000000000146,
+        "p95DeltaMs": 13.340000000000146
+      },
+      "appError": null
+    },
+    {
+      "browser": "WebKit (Playwright bundled, headless)",
+      "version": "27.2",
+      "blank": {
+        "frames": 156,
+        "elapsedMs": 2495,
+        "fps": 62.124248496993985,
+        "medianDeltaMs": 16,
+        "p95DeltaMs": 17
+      },
+      "performancePage": {
+        "frames": 72,
+        "elapsedMs": 2497,
+        "fps": 28.43412094513416,
+        "medianDeltaMs": 34,
+        "p95DeltaMs": 47
+      },
+      "appError": null
+    }
+  ]
+}

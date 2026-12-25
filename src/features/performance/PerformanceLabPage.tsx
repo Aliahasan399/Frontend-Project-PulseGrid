@@ -82,6 +82,7 @@ export default function PerformanceLabPage() {
   const isRunning = lab.status === 'running';
   const shownResult = viewedRun ?? lab.result;
   const activeProgress = isRunning ? lab.progress : null;
+  const isOptimizedView = (shownResult?.mode ?? mode) === 'optimized';
 
   useEffect(() => {
     if (lab.result) setViewedRun(null);
@@ -119,8 +120,8 @@ export default function PerformanceLabPage() {
   const p50 = shownResult?.p50ProcessingUs ?? activeProgress?.p50ProcessingUs ?? null;
   const p95 = shownResult?.p95ProcessingUs ?? activeProgress?.p95ProcessingUs ?? null;
   const p99 = shownResult?.p99ProcessingUs ?? activeProgress?.p99ProcessingUs ?? null;
-  const avgDisplay = shownResult?.avgEventToDisplayMs ?? activeProgress?.avgEventToDisplayMs ?? null;
-  const p95Display = shownResult?.p95EventToDisplayMs ?? activeProgress?.p95EventToDisplayMs ?? null;
+  const avgHandoff = shownResult?.avgPublicationToHandlerMs ?? activeProgress?.avgPublicationToHandlerMs ?? null;
+  const p95Handoff = shownResult?.p95PublicationToHandlerMs ?? activeProgress?.p95PublicationToHandlerMs ?? null;
   const fps = shownResult?.avgFps ?? activeProgress?.sample.fps ?? null;
   const dropped = shownResult?.droppedEvents ?? activeProgress?.droppedEvents ?? null;
   const coalesced = shownResult?.coalescedEvents ?? activeProgress?.coalescedEvents ?? null;
@@ -312,7 +313,7 @@ export default function PerformanceLabPage() {
           <ul className="lab-layers">
             <li>
               <span className="lab-layer-icon"><Cpu size={15} aria-hidden="true" /></span>
-              <div><strong>Browser main thread</strong><p>React commits, layout and paint. Observed via frame-rate approximation, long-task observer and worker→main event-to-display hand-off.</p></div>
+              <div><strong>Browser main thread</strong><p>React commits, layout and paint. Observed via rAF callback cadence, long-task observer and worker publication → main-thread handler latency (paint excluded).</p></div>
             </li>
             <li>
               <span className="lab-layer-icon"><Gauge size={15} aria-hidden="true" /></span>
@@ -358,11 +359,11 @@ export default function PerformanceLabPage() {
           hint={processedRate !== null && requestedRate > 0 ? `${((processedRate / requestedRate) * 100).toFixed(1)}% of requested target` : 'Accepted events processed per second'}
         />
         <MetricCard
-          label="Event → display latency"
-          value={displayDash(avgDisplay, (value) => value.toFixed(value < 10 ? 2 : 1))}
+          label={isOptimizedView ? 'Publish → handler latency' : 'Naive processing proxy'}
+          value={displayDash(avgHandoff, (value) => value.toFixed(value < 10 ? 2 : 1))}
           unit="ms avg"
           icon={MemoryStick}
-          hint={p95Display !== null ? `P95 ${p95Display.toFixed(2)} ms${shownResult?.mode === 'naive' ? ' · naive proxy = processing time' : ' · excludes browser paint'}` : 'Measured hand-off latency'}
+          hint={p95Handoff !== null ? `P95 ${p95Handoff.toFixed(2)} ms${isOptimizedView ? ' · worker publish → handler receipt; excludes paint' : ' · proxy = amortised processing time'}` : 'Measured publication-handler hand-off (not paint)'}
         />
       </div>
 
@@ -416,9 +417,9 @@ export default function PerformanceLabPage() {
                 <div><span className="eyebrow">P50 processing</span><strong className="mono">{displayDash(p50, (value) => `${value.toFixed(3)} µs`)}</strong><small>sample-window median</small></div>
                 <div><span className="eyebrow">P95 processing</span><strong className="mono">{displayDash(p95, (value) => `${value.toFixed(3)} µs`)}</strong><small>sample-window 95th percentile</small></div>
                 <div><span className="eyebrow">P99 processing</span><strong className="mono">{displayDash(p99, (value) => `${value.toFixed(3)} µs`)}</strong><small>sample-window tail</small></div>
-                <div><span className="eyebrow">Avg event → display</span><strong className="mono">{displayDash(avgDisplay, (value) => `${value.toFixed(3)} ms`)}</strong><small>{shownResult?.mode === 'naive' ? 'naive proxy = per-event processing' : 'worker publication to main-thread handler'}</small></div>
-                <div><span className="eyebrow">P95 event → display</span><strong className="mono">{displayDash(p95Display, (value) => `${value.toFixed(3)} ms`)}</strong><small>{shownResult?.mode === 'optimized' ? 'excludes browser paint time' : 'naive proxy p95'}</small></div>
-                <div><span className="eyebrow">Frame rate (rAF)</span><strong className="mono">{displayDash(fps, (value) => `${value.toFixed(1)} fps`)}</strong><small>{shownResult ? `min ${shownResult.minFps.toFixed(1)} fps · approximate` : 'running average · approximate'}</small></div>
+                <div><span className="eyebrow">Avg publish → handler</span><strong className="mono">{displayDash(avgHandoff, (value) => `${value.toFixed(3)} ms`)}</strong><small>{shownResult?.mode === 'naive' ? 'naive proxy = amortised processing time' : 'worker publish → main handler; excludes paint'}</small></div>
+                <div><span className="eyebrow">P95 publish → handler</span><strong className="mono">{displayDash(p95Handoff, (value) => `${value.toFixed(3)} ms`)}</strong><small>{shownResult?.mode === 'optimized' ? 'excludes browser paint time' : 'naive proxy p95'}</small></div>
+                <div><span className="eyebrow">rAF callback cadence</span><strong className="mono">{displayDash(fps, (value) => `${value.toFixed(1)} fps`)}</strong><small>{shownResult ? `min ${shownResult.minFps.toFixed(1)} fps · cadence, not paint` : 'running cadence · not paint time'}</small></div>
                 <div><span className="eyebrow">Long tasks</span><strong className="mono">{shownResult ? `${shownResult.longTasks} · ${shownResult.longTaskMs.toFixed(0)} ms` : '—'}</strong><small>{shownResult ? 'PerformanceObserver, where supported' : 'captured until run ends'}</small></div>
                 <div><span className="eyebrow">JS heap delta</span><strong className="mono">{shownResult ? shownResult.memoryDeltaMb !== null ? `${shownResult.memoryDeltaMb >= 0 ? '+' : ''}${shownResult.memoryDeltaMb.toFixed(1)} MB` : 'Unavailable' : '—'}</strong><small>{shownResult ? shownResult.memoryStartMb !== null ? `${shownResult.memoryStartMb.toFixed(1)} → ${shownResult.memoryEndMb?.toFixed(1)} MB` : 'performance.memory not exposed' : 'Chromium-only estimate'}</small></div>
               </div>
@@ -487,7 +488,7 @@ export default function PerformanceLabPage() {
                   <th className="num">Processed/s</th>
                   <th className="num">Avg µs</th>
                   <th className="num">P95 µs</th>
-                  <th className="num">Display ms</th>
+                  <th className="num">Pub?handler ms</th>
                   <th className="num">FPS</th>
                   <th className="num">Dropped</th>
                   <th className="num">Heap Δ</th>
@@ -509,7 +510,7 @@ export default function PerformanceLabPage() {
                     <td className="num mono">{formatNumber(run.processedRate, 0)}</td>
                     <td className="num mono">{run.avgProcessingUs.toFixed(3)}</td>
                     <td className="num mono">{run.p95ProcessingUs.toFixed(2)}</td>
-                    <td className="num mono">{run.avgEventToDisplayMs.toFixed(2)}</td>
+                    <td className="num mono">{run.avgPublicationToHandlerMs.toFixed(2)}</td>
                     <td className="num mono">{run.avgFps.toFixed(1)}</td>
                     <td className={cx('num mono', run.droppedEvents > 0 && 'tone-warning')}>{formatNumber(run.droppedEvents, 0)}</td>
                     <td className="num mono">{run.memoryDeltaMb !== null ? `${run.memoryDeltaMb >= 0 ? '+' : ''}${run.memoryDeltaMb.toFixed(1)} MB` : '—'}</td>
@@ -534,8 +535,7 @@ export default function PerformanceLabPage() {
           <strong>How to read this lab.</strong> Requested rate is an input. Generated rate counts events the worker actually
           produced. Received rate counts events admitted into the bounded inbox. Processed rate counts validated events folded into
           aggregates. Aggregated updates per second is far lower because individual events are coalesced. Dropped events are
-          requested events shed by the backlog cap or inbox overflow. Frame rate is an approximation from requestAnimationFrame
-          callbacks capped by the display; heap delta uses the non-standard <span className="mono">performance.memory</span> estimate
+          requested events shed by the backlog cap or inbox overflow. Publish → handler latency measures worker publication epoch to the main-thread message handler and excludes paint; naive mode reports a processing-time proxy. Frame cadence is measured from requestAnimationFrame callbacks, not paint duration; headless Chrome may emit at its own ~75 Hz cadence. Heap delta uses the non-standard <span className="mono">performance.memory</span> estimate
           where available and is reported as “Unavailable” elsewhere.
         </p>
       </div>

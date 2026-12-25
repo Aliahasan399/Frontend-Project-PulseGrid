@@ -326,8 +326,8 @@ export function useBenchmarkLab(): BenchmarkLab {
       const notes: string[] = [
         'Requested rate is the generator target. Generated, received and processed rates are measured independently.',
         'Per-event processing latency is amortised across 1,024-event windows inside the worker; Chrome clamps performance.now() near 100 µs.',
-        'Event-to-display latency measures worker publication → main-thread message handling using shared epoch time. It excludes browser paint time.',
-        'Frame rate is an approximation from requestAnimationFrame callbacks and is capped by the display refresh rate.',
+        'Publication → handler latency measures worker snapshot publication epoch to the main-thread message handler using shared epoch time. It excludes rendering and paint, so it is not a screen-presentation measurement.',
+        'Frame cadence is measured from requestAnimationFrame callbacks (not paint duration); headless Chromium may emit frames at its own ~75 Hz cadence independent of application load.',
         'Coalesced events = processed events − aggregate snapshots emitted to the main thread.',
       ];
       if (memoryStartMb === null) {
@@ -362,8 +362,8 @@ export function useBenchmarkLab(): BenchmarkLab {
         p50ProcessingUs: workerResult.p50ProcessingUs,
         p95ProcessingUs: workerResult.p95ProcessingUs,
         p99ProcessingUs: workerResult.p99ProcessingUs,
-        avgEventToDisplayMs: round(displayAvg, 3),
-        p95EventToDisplayMs: round(displayP95, 3),
+        avgPublicationToHandlerMs: round(displayAvg, 3),
+        p95PublicationToHandlerMs: round(displayP95, 3),
         avgFps: monitorMetrics.avgFps,
         minFps: monitorMetrics.minFps,
         longTasks: monitorMetrics.longTasks,
@@ -413,7 +413,7 @@ export function useBenchmarkLab(): BenchmarkLab {
             const fps = currentFps(active.monitors);
             const sample: BenchmarkSample = {
               ...message.sample,
-              eventToDisplayMs: round(latency, 2),
+              publicationToHandlerMs: round(latency, 2),
               fps: round(fps, 1),
             };
             active.monitors.samples.push(sample);
@@ -421,8 +421,8 @@ export function useBenchmarkLab(): BenchmarkLab {
             const count = Math.max(1, active.monitors.displayLatencies.length);
             setProgress({
               ...message,
-              avgEventToDisplayMs: round(active.monitors.displaySum / count, 3),
-              p95EventToDisplayMs: round(p95FromSamples(active.monitors.displayLatencies), 3),
+              avgPublicationToHandlerMs: round(active.monitors.displaySum / count, 3),
+              p95PublicationToHandlerMs: round(p95FromSamples(active.monitors.displayLatencies), 3),
               sample,
             });
           } else if (message.kind === 'result') {
@@ -501,7 +501,7 @@ export function useBenchmarkLab(): BenchmarkLab {
       p95Us: round(p95, 2),
       bufferUtilization,
       dropped: naive.dropped,
-      eventToDisplayMs: round(latencyProxyMs, 3),
+      publicationToHandlerMs: round(latencyProxyMs, 3),
       fps: round(fps, 1),
     };
     naive.monitors.samples.push(sample);
@@ -531,8 +531,8 @@ export function useBenchmarkLab(): BenchmarkLab {
       p50ProcessingUs: round(p50, 3),
       p95ProcessingUs: round(p95, 3),
       p99ProcessingUs: round(p99, 3),
-      avgEventToDisplayMs: round(latencyProxyMs, 3),
-      p95EventToDisplayMs: round(p95 / 1000, 3),
+      avgPublicationToHandlerMs: round(latencyProxyMs, 3),
+      p95PublicationToHandlerMs: round(p95 / 1000, 3),
       generatedRate: round(generatedRate, 0),
       receivedRate: round(receivedRate, 0),
       processedRate: round(processedRate, 0),
@@ -568,9 +568,9 @@ export function useBenchmarkLab(): BenchmarkLab {
       const notes = [
         'Naive mode is capped at 2,000 events/sec by design to protect the browser main thread.',
         'Each event allocates an object, is queued on the main thread and triggers a React state update; React batches updates per timer tick.',
-        'Event-to-display latency is a proxy: amortised per-event main-thread processing time sampled over 256-event windows. There is no worker hand-off in naive mode.',
+        'Naive mode reports a processing-time proxy (amortised per-event main-thread work over 256-event windows), not a publication → handler or screen-presentation latency.',
         'Buffer utilization reaches 100% when the bounded inbox is full; oldest records are evicted and counted as dropped.',
-        'Frame rate is approximated with requestAnimationFrame and long tasks come from PerformanceObserver where supported.',
+        'Frame cadence uses requestAnimationFrame callbacks (an approximation, not paint time); long tasks come from PerformanceObserver where supported.',
       ];
       if (memoryStartMb === null) {
         notes.push('performance.memory is unavailable in this browser; heap delta was not estimated.');
@@ -601,8 +601,8 @@ export function useBenchmarkLab(): BenchmarkLab {
         p50ProcessingUs: round(p50, 3),
         p95ProcessingUs: round(p95, 3),
         p99ProcessingUs: round(p99, 3),
-        avgEventToDisplayMs: round(proxyMs, 3),
-        p95EventToDisplayMs: round(p95 / 1000, 3),
+        avgPublicationToHandlerMs: round(proxyMs, 3),
+        p95PublicationToHandlerMs: round(p95 / 1000, 3),
         avgFps: monitorMetrics.avgFps,
         minFps: monitorMetrics.minFps,
         longTasks: monitorMetrics.longTasks,

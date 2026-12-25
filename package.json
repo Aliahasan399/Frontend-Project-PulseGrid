@@ -21,7 +21,7 @@
     "test:e2e:all": "playwright test",
     "test:e2e:firefox": "playwright test --project=firefox",
     "test:e2e:webkit": "playwright test --project=webkit",
-    "test:e2e:edge": "cross-env PLAYWRIGHT_CHANNEL=msedge playwright test tests/e2e/cross-browser.spec.ts --project=chromium"
+    "test:e2e:edge": "cross-env PLAYWRIGHT_CHANNEL=msedge playwright test --project=chromium"
   },
   "dependencies": {
     "@fontsource-variable/jetbrains-mono": "^5.3.1",

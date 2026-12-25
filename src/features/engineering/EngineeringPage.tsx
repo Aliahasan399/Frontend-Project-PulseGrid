@@ -146,7 +146,7 @@ export default function EngineeringPage() {
                 <li>One React state setter call per event</li>
                 <li>Main-thread stalls delay input and paint</li>
                 <li>Capped at 2,000 events/sec for safety</li>
-                <li>Event-to-display is a processing-time proxy</li>
+                <li>Naive publish?handler is a processing-time proxy</li>
               </ul>
             </div>
             <div className="eng-compare-col is-optimized">
@@ -194,7 +194,7 @@ export default function EngineeringPage() {
                     <span><small>Generated</small>{formatNumber(run.generatedRate, 0)}/s</span>
                     <span><small>Processed</small>{formatNumber(run.processedRate, 0)}/s</span>
                     <span><small>Avg proc.</small>{run.avgProcessingUs.toFixed(2)} µs</span>
-                    <span><small>Event→display</small>{run.avgEventToDisplayMs.toFixed(2)} ms</span>
+                    <span><small>Publish→handler</small>{run.avgPublicationToHandlerMs.toFixed(2)} ms</span>
                     <span><small>Dropped</small>{formatNumber(run.droppedEvents, 0)}</span>
                   </div>
                 </div>
@@ -221,9 +221,9 @@ export default function EngineeringPage() {
             <h3>Sampled or approximated</h3>
             <ul>
               <li>Per-event processing µs is amortised over 1,024-event windows, not individual timestamps</li>
-              <li>Frame rate is derived from requestAnimationFrame callbacks and is capped by display refresh</li>
+              <li>rAF callback cadence approximates frame opportunity; headless Chrome measured ~75 Hz, not paint duration</li>
               <li>Long tasks come from PerformanceObserver('longtask') where supported</li>
-              <li>Event-to-display excludes browser paint; naive mode uses processing time as a proxy</li>
+              <li>Publish?handler measures worker publication to main-thread handler (excludes paint); naive mode uses a processing-time proxy</li>
               <li>Chart and DOM paint costs are not isolated within this benchmark</li>
             </ul>
           </div>

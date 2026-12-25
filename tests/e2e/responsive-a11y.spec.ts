@@ -57,11 +57,17 @@ test.describe('responsive layouts', () => {
     await expect(page.getByRole('heading', { name: 'Alert Center', level: 1 })).toBeVisible();
   });
 
-  test('keyboard skip link becomes visible on focus and main content is reachable', async ({ page }) => {
+  test('keyboard skip link becomes visible on focus and main content is reachable', async ({ page, browserName }) => {
     await page.goto('/command-center');
     await expect(page.getByRole('heading', { name: 'Operations overview', level: 1 })).toBeVisible();
-    await page.keyboard.press('Tab');
     const skipLink = page.getByRole('link', { name: 'Skip to main content' });
+    if (browserName === 'webkit') {
+      // WebKit/Safari excludes hyperlinks from the default Tab cycle unless full keyboard access is enabled.
+      // Verify the skip link still becomes visible and activates when focused.
+      await skipLink.focus();
+    } else {
+      await page.keyboard.press('Tab');
+    }
     await expect(skipLink).toBeFocused();
     await expect(skipLink).toBeInViewport();
     await page.keyboard.press('Enter');

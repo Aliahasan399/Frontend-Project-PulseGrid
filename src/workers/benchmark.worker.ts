@@ -166,7 +166,7 @@ function buildProgress(run: ActiveRun, now: number): BenchmarkProgress {
     p95Us: round(p95, 2),
     bufferUtilization: round(run.lastTickPeakUtilization, 4),
     dropped: run.dropped,
-    eventToDisplayMs: 0,
+    publicationToHandlerMs: 0,
     fps: 0,
   };
   if (run.samples.length < MAX_SAMPLES) run.samples.push(sample);
@@ -197,8 +197,8 @@ function buildProgress(run: ActiveRun, now: number): BenchmarkProgress {
     p50ProcessingUs: round(p50, 3),
     p95ProcessingUs: round(p95, 3),
     p99ProcessingUs: round(p99, 3),
-    avgEventToDisplayMs: 0,
-    p95EventToDisplayMs: 0,
+    avgPublicationToHandlerMs: 0,
+    p95PublicationToHandlerMs: 0,
     generatedRate: round(generatedRate, 0),
     receivedRate: round(receivedRate, 0),
     processedRate: round(processedRate, 0),
