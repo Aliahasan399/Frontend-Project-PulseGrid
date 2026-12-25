@@ -10,25 +10,7 @@
     />
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
     <title>PulseGrid — Real-time Intelligence &amp; Observability</title>
-    <script>
-      // Apply stored appearance before first paint so theme changes do not flash.
-      (function () {
-        try {
-          var raw = localStorage.getItem('pulsegrid.preferences.v1');
-          if (!raw) return;
-          var prefs = JSON.parse(raw);
-          var theme = prefs.theme === 'light' || prefs.theme === 'dark' ? prefs.theme : null;
-          if (prefs.theme === 'system') {
-            theme = window.matchMedia('(prefers-color-scheme: light)').matches ? 'light' : 'dark';
-          }
-          if (theme) document.documentElement.dataset.theme = theme;
-          if (typeof prefs.accent === 'string') document.documentElement.dataset.accent = prefs.accent;
-          if (prefs.density === 'compact') document.documentElement.dataset.density = 'compact';
-        } catch (error) {
-          // Corrupt local preferences are handled by the application after boot.
-        }
-      })();
-    </script>
+    <script src="/theme-init.js"></script>
   </head>
   <body>
     <div id="root"></div>

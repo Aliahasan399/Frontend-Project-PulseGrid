@@ -48,6 +48,17 @@ export default tseslint.config(
     },
   },
   {
+    files: ['public/**/*.js'],
+    languageOptions: {
+      ecmaVersion: 2020,
+      sourceType: 'script',
+      globals: { ...globals.browser },
+    },
+    rules: {
+      'no-unused-vars': ['error', { caughtErrors: 'none' }],
+    },
+  },
+  {
     files: ['scripts/**/*.mjs', 'tests/e2e/**/*.ts', 'playwright.config.ts'],
     languageOptions: {
       ecmaVersion: 2023,

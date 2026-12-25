@@ -1,0 +1,59 @@
+version: 2
+updates:
+  - package-ecosystem: npm
+    directory: /
+    schedule:
+      interval: weekly
+      day: monday
+      time: '06:00'
+      timezone: Etc/UTC
+    open-pull-requests-limit: 5
+    groups:
+      react-and-types:
+        patterns:
+          - react
+          - react-dom
+          - '@types/react'
+          - '@types/react-dom'
+          - react-router-dom
+      dev-tooling:
+        patterns:
+          - vite
+          - '@vitejs/plugin-react'
+          - vitest
+          - '@vitest/coverage-v8'
+          - eslint
+          - '@eslint/js'
+          - typescript-eslint
+          - typescript
+          - jsdom
+      test-tooling:
+        patterns:
+          - '@playwright/test'
+          - '@axe-core/playwright'
+          - '@testing-library/*'
+      charting-and-virtual:
+        patterns:
+          - echarts
+          - lightweight-charts
+          - '@tanstack/react-virtual'
+    labels:
+      - dependencies
+    commit-message:
+      prefix: chore
+      include: scope
+
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: weekly
+      day: monday
+      time: '06:00'
+      timezone: Etc/UTC
+    open-pull-requests-limit: 5
+    labels:
+      - dependencies
+      - github-actions
+    commit-message:
+      prefix: ci
+      include: scope

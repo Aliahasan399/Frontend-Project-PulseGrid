@@ -18,9 +18,12 @@ import { WorkspaceProvider } from './stores/WorkspaceProvider';
 const rootElement = document.getElementById('root');
 if (!rootElement) throw new Error('Root element #root was not found');
 
+// GitHub Pages project sites live under a sub-path. Vite exposes the configured base as BASE_URL.
+const routerBasename = import.meta.env.BASE_URL === '/' ? undefined : import.meta.env.BASE_URL.replace(/\/$/, '');
+
 createRoot(rootElement).render(
   <StrictMode>
-    <BrowserRouter>
+    <BrowserRouter basename={routerBasename}>
       <PreferencesProvider>
         <ToastProvider>
           <StreamProvider>

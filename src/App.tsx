@@ -1,5 +1,6 @@
 import { lazy } from 'react';
 import { Link, Navigate, Route, Routes } from 'react-router-dom';
+import { Compass } from 'lucide-react';
 import { AppShell } from './components/layout/AppShell';
 import { LANDING_ROUTES } from './app/navigation';
 import { EmptyState, Panel } from './components/ui/Primitives';
@@ -25,11 +26,20 @@ function LandingRedirect() {
 function NotFoundPage() {
   return (
     <div className="page page-enter">
+      <header className="page-head">
+        <div className="page-head-main">
+          <p className="page-kicker">PulseGrid <span className="sep">/</span> 404</p>
+          <h1 className="page-title">Page not found</h1>
+          <p className="page-sub">
+            This workspace route does not exist. Use the navigation or the command palette (Ctrl + K) to jump to a working page.
+          </p>
+        </div>
+      </header>
       <Panel title="Workspace route not found">
         <EmptyState
-          icon={undefined}
-          title="404 · This route does not exist"
-          description="The page may have moved, or the address was mistyped. Use the navigation or command palette (Ctrl + K) to jump back to a workspace."
+          icon={Compass}
+          title="404 · Nothing lives at this address"
+          description="The page may have moved, or the address was mistyped. Return to PulseGrid or open the command palette with Ctrl + K."
           action={
             <Link to="/" className="btn btn-primary">
               Back to PulseGrid

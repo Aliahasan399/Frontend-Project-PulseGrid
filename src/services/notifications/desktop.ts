@@ -30,7 +30,7 @@ export function showDesktopNotification(
     const notification = new Notification(title, {
       body,
       tag,
-      icon: '/favicon.svg',
+      icon: `${import.meta.env.BASE_URL}favicon.svg`,
     });
     notification.onclick = () => {
       window.focus();

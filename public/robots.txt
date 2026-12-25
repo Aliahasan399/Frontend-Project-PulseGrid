@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+# PulseGrid is a client-rendered single-page application. All routes share one document.
