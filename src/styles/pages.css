@@ -73,3 +73,14 @@ details > summary:focus-visible {
     font-size: 11px;
   }
 }
+
+/* Slightly larger compact controls to meet touch-target spacing on mobile. */
+@media (max-width: 720px) {
+  .icon-btn-sm {
+    width: 30px;
+    height: 30px;
+  }
+  .btn-sm {
+    min-height: 32px;
+  }
+}

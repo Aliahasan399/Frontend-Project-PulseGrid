@@ -67,7 +67,7 @@
   background: color-mix(in srgb, var(--critical) 18%, transparent);
 }
 .btn-sm {
-  height: 28px;
+  height: 30px;
   padding: 0 9px;
   font-size: 11.5px;
   border-radius: 7px;
@@ -125,7 +125,9 @@
 
 .link-btn {
   border: 0;
-  padding: 0;
+  padding: 4px 2px;
+  margin: -4px -2px;
+  min-height: 24px;
   background: none;
   color: var(--accent);
   font-size: inherit;
@@ -475,8 +477,8 @@
   display: inline-flex;
   align-items: center;
   gap: 6px;
-  height: 28px;
-  padding: 0 10px;
+  height: 30px;
+  padding: 0 11px;
   border-radius: 8px;
   border: 1px solid var(--border);
   background: var(--surface-2);
@@ -506,8 +508,8 @@
 .chip-removable button {
   display: grid;
   place-items: center;
-  width: 20px;
-  height: 20px;
+  width: 24px;
+  height: 24px;
   border: 0;
   border-radius: 5px;
   background: transparent;
@@ -790,8 +792,8 @@
   max-width: 100%;
 }
 .segmented button {
-  height: 26px;
-  padding: 0 9px;
+  height: 30px;
+  padding: 0 10px;
   border: 0;
   border-radius: 6px;
   background: transparent;
@@ -818,9 +820,9 @@
   color: var(--accent-ink);
 }
 .segmented.segmented-sm button {
-  height: 24px;
-  padding: 0 7px;
-  font-size: 10px;
+  height: 28px;
+  padding: 0 8px;
+  font-size: 10.5px;
 }
 
 .tabs {

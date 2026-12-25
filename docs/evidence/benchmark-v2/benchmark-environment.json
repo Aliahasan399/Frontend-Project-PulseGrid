@@ -1,0 +1,18 @@
+{
+  "browser": "Chrome 159.0.8154.113 (headless via Playwright channel chrome)",
+  "userAgent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/159.0.0.0 Safari/537.36",
+  "os": "win32 10.0.26300",
+  "cpu": "12th Gen Intel(R) Core(TM) i5-12400",
+  "logicalCpus": 12,
+  "totalMemoryGb": 15.6,
+  "measuredAt": "2026-12-25T10:55:24.420Z",
+  "appUrl": "http://localhost:4173",
+  "notes": [
+    "Headless Chrome was used for repeatable measurement; headful rendering may differ.",
+    "The live Command Center worker was running in the background during these runs.",
+    "Requested rates are generator targets; measured rates and dropped counts are reported as recorded.",
+    "Event-to-display is labelled publish->handler latency: worker snapshot publication epoch to main-thread message handler; excludes rendering and paint.",
+    "Frame cadence is a requestAnimationFrame callback count; headless Chromium emits at its own ~75 Hz cadence independent of app load (see raf-cadence-audit.json)."
+  ],
+  "pageErrors": []
+}

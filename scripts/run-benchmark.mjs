@@ -4,7 +4,7 @@ import { cpus, platform, release, totalmem } from 'node:os';
 import { chromium } from '@playwright/test';
 
 const BASE = process.env.PULSEGRID_URL ?? 'http://localhost:4173';
-const OUT_DIR = 'docs';
+const OUT_DIR = process.env.BENCHMARK_OUT ?? 'docs';
 let server = null;
 
 async function waitForServer(url, attempts = 40) {
@@ -152,6 +152,8 @@ const environment = {
     'Headless Chrome was used for repeatable measurement; headful rendering may differ.',
     'The live Command Center worker was running in the background during these runs.',
     'Requested rates are generator targets; measured rates and dropped counts are reported as recorded.',
+    'Event-to-display is labelled publish->handler latency: worker snapshot publication epoch to main-thread message handler; excludes rendering and paint.',
+    'Frame cadence is a requestAnimationFrame callback count; headless Chromium emits at its own ~75 Hz cadence independent of app load (see raf-cadence-audit.json).',
   ],
 };
 
