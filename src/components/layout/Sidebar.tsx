@@ -16,7 +16,7 @@ export function Sidebar() {
 
   return (
     <aside className="sidebar" aria-label="Primary navigation">
-      <Link to="/" className="sidebar-brand" aria-label="PulseGrid home">
+      <Link to="/" className="sidebar-brand">
         <BrandMark size={30} />
         <div className="brand-copy">
           <div className="brand-name">
@@ -43,7 +43,7 @@ export function Sidebar() {
                   key={item.to}
                   to={item.to}
                   end={item.to !== '/infrastructure'}
-                  aria-label={item.label}
+                  aria-label={badge && !badge.dot ? `${item.label} ${badge.text} active alerts` : item.label}
                   className={({ isActive }) => cx('nav-item has-tip', isActive && 'is-active')}
                 >
                   <Icon aria-hidden="true" />
@@ -81,7 +81,7 @@ export function Sidebar() {
       </nav>
 
       <div className="sidebar-foot">
-        <button type="button" className="sidebar-tour has-tip" onClick={openGuide} aria-label="Open product tour">
+        <button type="button" className="sidebar-tour has-tip" onClick={openGuide}>
           <Compass size={15} aria-hidden="true" />
           <span>Product tour</span>
           <span className="tip tip-right" aria-hidden="true">

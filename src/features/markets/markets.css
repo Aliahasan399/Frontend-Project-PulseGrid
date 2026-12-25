@@ -91,6 +91,9 @@
   background: var(--accent-soft);
   box-shadow: inset 2px 0 0 var(--accent);
 }
+.watch-row.is-selected .watch-id small {
+  color: var(--text-secondary);
+}
 .watch-star {
   display: grid;
   place-items: center;

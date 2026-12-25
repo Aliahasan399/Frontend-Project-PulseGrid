@@ -154,7 +154,7 @@ export default function EngineeringPage() {
               <ul>
                 <li>Zero per-event React updates</li>
                 <li>Typed-array queue + NumericRingBuffer</li>
-                <li>512-event chunks reduce timing overhead</li>
+                <li>1,024-event sample windows amortise timer quantisation</li>
                 <li>Aggregates published every 50–500 ms</li>
                 <li>Backlog cap sheds excess work and counts it</li>
                 <li>Requested up to 100,000 events/sec</li>
@@ -220,7 +220,7 @@ export default function EngineeringPage() {
           <div>
             <h3>Sampled or approximated</h3>
             <ul>
-              <li>Per-event processing µs is a per-512-event chunk average, not individual timestamps per event</li>
+              <li>Per-event processing µs is amortised over 1,024-event windows, not individual timestamps</li>
               <li>Frame rate is derived from requestAnimationFrame callbacks and is capped by display refresh</li>
               <li>Long tasks come from PerformanceObserver('longtask') where supported</li>
               <li>Event-to-display excludes browser paint; naive mode uses processing time as a proxy</li>

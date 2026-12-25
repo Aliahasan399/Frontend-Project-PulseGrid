@@ -9,11 +9,11 @@ const ACCENT_COLORS: Record<ResolvedTheme, Record<AccentId, string>> = {
     violet: '#b2a4ff',
   },
   light: {
-    volt: '#4d7500',
-    cyan: '#077282',
-    amber: '#8a5300',
-    rose: '#a62e53',
-    violet: '#5140b5',
+    volt: '#416400',
+    cyan: '#066875',
+    amber: '#7b4a00',
+    rose: '#99294c',
+    violet: '#4938ad',
   },
 };
 
@@ -50,18 +50,18 @@ export function chartPalette(theme: ResolvedTheme, accentId: AccentId): ChartPal
     return {
       accent,
       accentSoft: hexToRgba(accent, 0.14),
-      series: [accent, '#0a7f8d', '#9a5d00', '#5d4cc4', '#c53434', '#2f63c9'],
+      series: [accent, '#066875', '#7b4a00', '#4938ad', '#b92c2c', '#2858b8'],
       text: '#111a16',
-      muted: '#697a72',
+      muted: '#52635b',
       grid: 'rgba(31, 55, 36, 0.09)',
       border: '#dde4d8',
       surface: '#ffffff',
       tooltipBg: '#ffffff',
       tooltipBorder: '#c4cfbf',
-      success: '#0f7a51',
-      warning: '#9a5d00',
-      critical: '#c53434',
-      info: '#0a7f8d',
+      success: '#0c6b46',
+      warning: '#7b4a00',
+      critical: '#b92c2c',
+      info: '#066875',
       isLight: true,
     };
   }

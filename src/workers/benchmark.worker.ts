@@ -14,7 +14,7 @@ const ctx = self as unknown as {
 };
 
 const TICK_MS = 8;
-const CHUNK_SIZE = 512;
+const LATENCY_WINDOW_EVENTS = 1024;
 const MAX_SAMPLES = 240;
 const VALUE_RING_CAPACITY = 4096;
 const LATENCY_RING_CAPACITY = 4096;
@@ -54,6 +54,8 @@ interface ActiveRun {
   count: number;
 
   totalProcessMs: number;
+  latencyAccumMs: number;
+  latencyAccumEvents: number;
   peakBufferUtilization: number;
   lastTickPeakUtilization: number;
   samples: BenchmarkSample[];
@@ -93,10 +95,24 @@ function createRun(message: BenchmarkWorkerStart): ActiveRun {
     sum: 0,
     count: 0,
     totalProcessMs: 0,
+    latencyAccumMs: 0,
+    latencyAccumEvents: 0,
     peakBufferUtilization: 0,
     lastTickPeakUtilization: 0,
     samples: [],
   };
+}
+
+/**
+ * performance.now() is quantised (~100 µs in Chrome without cross-origin isolation),
+ * so timing one short tick directly produces noisy zeros. We accumulate tick
+ * processing time across a fixed 1,024-event window and record the amortised cost.
+ */
+function flushLatencyWindow(run: ActiveRun): void {
+  if (run.latencyAccumEvents <= 0) return;
+  run.latencies.push((run.latencyAccumMs * 1000) / run.latencyAccumEvents);
+  run.latencyAccumMs = 0;
+  run.latencyAccumEvents = 0;
 }
 
 function nextRandom(state: ActiveRun): number {
@@ -135,6 +151,7 @@ function buildProgress(run: ActiveRun, now: number): BenchmarkProgress {
   const processedRate = processedDelta / deltaSec;
   const aggregatedRate = run.aggregated / elapsedSec;
   const avgProcessingUs = run.processed > 0 ? (run.totalProcessMs * 1000) / run.processed : 0;
+  flushLatencyWindow(run);
   const p50 = run.latencies.percentile(50);
   const p95 = run.latencies.percentile(95);
   const p99 = run.latencies.percentile(99);
@@ -163,7 +180,8 @@ function buildProgress(run: ActiveRun, now: number): BenchmarkProgress {
   return {
     kind: 'progress',
     runId: run.runId,
-    publishedAt: performance.now(),
+    // Worker and window do not share performance.now() zero, but both share epoch time.
+    publishedAt: performance.timeOrigin + performance.now(),
     elapsedMs: round(elapsedMs, 0),
     remainingMs: round(Math.max(0, run.durationMs - elapsedMs), 0),
     requestedRate: run.requestedRate,
@@ -200,6 +218,7 @@ function finish(run: ActiveRun): void {
   const now = performance.now();
   const elapsedMs = Math.min(run.durationMs, Math.max(1, now - run.startedAt));
   const elapsedSec = elapsedMs / 1000;
+  flushLatencyWindow(run);
   const result: BenchmarkWorkerResult = {
     runId: run.runId,
     elapsedMs: round(elapsedMs, 0),
@@ -263,25 +282,22 @@ function tick(run: ActiveRun): void {
         run.queue[i] = nextRandom(run) * 100 - 50;
       }
 
-      const processStarted = performance.now();
-      let offset = 0;
-      while (offset < admitted) {
-        const chunkSize = Math.min(CHUNK_SIZE, admitted - offset);
-        for (let i = 0; i < chunkSize; i += 1) {
-          const raw = run.queue[offset + i] ?? 0;
-          const normalized = Number.isFinite(raw) ? raw * 0.5 + 25 : 0;
-          run.processedValues.push(normalized);
-          run.latestByKey[(offset + i) & 63] = normalized;
-          run.sum += normalized;
-          run.windowSum += Math.abs(normalized);
-          if (normalized > run.windowMax) run.windowMax = normalized;
-          run.count += 1;
-        }
-        const chunkMs = performance.now() - processStarted;
-        run.latencies.push((chunkMs * 1000) / chunkSize);
-        offset += chunkSize;
+      const processingStarted = performance.now();
+      for (let i = 0; i < admitted; i += 1) {
+        const raw = run.queue[i] ?? 0;
+        const normalized = Number.isFinite(raw) ? raw * 0.5 + 25 : 0;
+        run.processedValues.push(normalized);
+        run.latestByKey[i & 63] = normalized;
+        run.sum += normalized;
+        run.windowSum += Math.abs(normalized);
+        if (normalized > run.windowMax) run.windowMax = normalized;
+        run.count += 1;
       }
-      run.totalProcessMs += performance.now() - processStarted;
+      const processMs = performance.now() - processingStarted;
+      run.totalProcessMs += processMs;
+      run.latencyAccumMs += processMs;
+      run.latencyAccumEvents += admitted;
+      if (run.latencyAccumEvents >= LATENCY_WINDOW_EVENTS) flushLatencyWindow(run);
       run.processed += admitted;
     }
 

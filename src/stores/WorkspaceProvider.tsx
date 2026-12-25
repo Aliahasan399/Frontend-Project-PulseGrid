@@ -246,6 +246,12 @@ export function WorkspaceProvider({ children }: { children: ReactNode }) {
   const commit = useCallback((next: WorkspaceState) => {
     workspaceRef.current = next;
     setWorkspace(next);
+    // Workspace mutations are infrequent (alerts, incidents, notifications), so persist each
+    // one immediately. IndexedDB queues same-store transactions in order, avoiding stale writes.
+    void saveWorkspace(next).then((ok) => {
+      if (ok) setStorageError(null);
+      else setStorageError('Workspace changes could not be saved to IndexedDB. Alerts and incidents may not survive a reload.');
+    });
   }, []);
 
   useEffect(() => {
@@ -263,22 +269,6 @@ export function WorkspaceProvider({ children }: { children: ReactNode }) {
       cancelled = true;
     };
   }, []);
-
-  useEffect(() => {
-    if (!hydrated) return;
-    let cancelled = false;
-    const timer = setTimeout(() => {
-      saveWorkspace(workspace).then((ok) => {
-        if (cancelled) return;
-        if (ok) setStorageError(null);
-        else setStorageError('Workspace changes could not be saved to IndexedDB. Alerts and incidents may not survive a reload.');
-      });
-    }, 350);
-    return () => {
-      cancelled = true;
-      clearTimeout(timer);
-    };
-  }, [workspace, hydrated]);
 
   useEffect(() => {
     if (!hydrated) return;
@@ -308,9 +298,15 @@ export function WorkspaceProvider({ children }: { children: ReactNode }) {
         if (!rule?.autoIncident) continue;
         const alreadyOpen =
           current.incidents.some(
-            (incident) => incident.ruleId === rule.id && incident.status !== 'resolved',
+            (incident) =>
+              incident.ruleId === rule.id &&
+              (incident.status !== 'resolved' || now - incident.createdAt < 600_000),
           ) ||
-          newIncidents.some((incident) => incident.ruleId === rule.id && incident.status !== 'resolved');
+          newIncidents.some(
+            (incident) =>
+              incident.ruleId === rule.id &&
+              (incident.status !== 'resolved' || now - incident.createdAt < 600_000),
+          );
         if (alreadyOpen) continue;
         newIncidents.push(
           createIncidentFromAlert(

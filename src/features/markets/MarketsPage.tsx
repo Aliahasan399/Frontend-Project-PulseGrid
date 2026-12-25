@@ -124,7 +124,7 @@ export default function MarketsPage() {
   const selectedCandles: Candle[] = stream.ready ? [...streamService.getCandles(selectedSymbol)] : [];
   const limitedCandles = selectedCandles.slice(-Number(barRange));
 
-  const compareOption = useMemo<EChartsCoreOption>(() => {
+  const compareOption: EChartsCoreOption = (() => {
     const series = compareSymbols.map((symbol, index) => {
       const history = [...streamService.getCandles(symbol)].slice(-64);
       const base = history[0]?.close ?? 1;
@@ -170,7 +170,7 @@ export default function MarketsPage() {
       },
       series,
     };
-  }, [compareSymbols, palette, preferences.chartAnimations, selectedSymbol, streamService]);
+  })();
 
   const portfolio = useMemo(() => {
     const rows = preferences.portfolio.map((position) => {

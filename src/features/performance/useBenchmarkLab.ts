@@ -75,8 +75,9 @@ interface NaiveRun {
   prevProcessed: number;
   queue: Array<{ id: string; timestamp: number; value: number; source: string }>;
   latencies: NumericRingBuffer;
-  latencySumUs: number;
-  latencySamples: number;
+  totalProcessMs: number;
+  latencyAccumMs: number;
+  latencyAccumEvents: number;
   peakBufferUtilization: number;
   lastUtilization: number;
   eventCounter: number;
@@ -324,8 +325,8 @@ export function useBenchmarkLab(): BenchmarkLab {
         memoryStartMb !== null && memoryEndMb !== null ? round(memoryEndMb - memoryStartMb, 2) : null;
       const notes: string[] = [
         'Requested rate is the generator target. Generated, received and processed rates are measured independently.',
-        'Per-event processing latency is sampled per 512-event chunk inside the worker and reported as a per-event average.',
-        'Event-to-display latency measures worker publication → main-thread message handling. It excludes browser paint time.',
+        'Per-event processing latency is amortised across 1,024-event windows inside the worker; Chrome clamps performance.now() near 100 µs.',
+        'Event-to-display latency measures worker publication → main-thread message handling using shared epoch time. It excludes browser paint time.',
         'Frame rate is an approximation from requestAnimationFrame callbacks and is capped by the display refresh rate.',
         'Coalesced events = processed events − aggregate snapshots emitted to the main thread.',
       ];
@@ -405,7 +406,7 @@ export function useBenchmarkLab(): BenchmarkLab {
           if (!active) return;
 
           if (message.kind === 'progress') {
-            const latency = Math.max(0, performance.now() - message.publishedAt);
+            const latency = Math.max(0, performance.timeOrigin + performance.now() - message.publishedAt);
             active.monitors.displayLatencies.push(latency);
             if (active.monitors.displayLatencies.length > 600) active.monitors.displayLatencies.shift();
             active.monitors.displaySum += latency;
@@ -477,7 +478,12 @@ export function useBenchmarkLab(): BenchmarkLab {
     const receivedRate = (naive.received - naive.prevReceived) / deltaSec;
     const processedRate = (naive.processed - naive.prevProcessed) / deltaSec;
     const aggregatedRate = naive.aggregated / elapsedSec;
-    const avgProcessingUs = naive.latencySamples > 0 ? naive.latencySumUs / naive.latencySamples : 0;
+    if (naive.latencyAccumEvents > 0) {
+      naive.latencies.push((naive.latencyAccumMs * 1000) / naive.latencyAccumEvents);
+      naive.latencyAccumMs = 0;
+      naive.latencyAccumEvents = 0;
+    }
+    const avgProcessingUs = naive.processed > 0 ? (naive.totalProcessMs * 1000) / naive.processed : 0;
     const p50 = naive.latencies.percentile(50);
     const p95 = naive.latencies.percentile(95);
     const p99 = naive.latencies.percentile(99);
@@ -549,7 +555,12 @@ export function useBenchmarkLab(): BenchmarkLab {
       const heapEnd = readHeapMb();
       const memoryStartMb = monitors.heapStartMb;
       const memoryEndMb = heapEnd;
-      const avgProcessingUs = naive.latencySamples > 0 ? naive.latencySumUs / naive.latencySamples : 0;
+      if (naive.latencyAccumEvents > 0) {
+        naive.latencies.push((naive.latencyAccumMs * 1000) / naive.latencyAccumEvents);
+        naive.latencyAccumMs = 0;
+        naive.latencyAccumEvents = 0;
+      }
+      const avgProcessingUs = naive.processed > 0 ? (naive.totalProcessMs * 1000) / naive.processed : 0;
       const p50 = naive.latencies.percentile(50);
       const p95 = naive.latencies.percentile(95);
       const p99 = naive.latencies.percentile(99);
@@ -557,7 +568,7 @@ export function useBenchmarkLab(): BenchmarkLab {
       const notes = [
         'Naive mode is capped at 2,000 events/sec by design to protect the browser main thread.',
         'Each event allocates an object, is queued on the main thread and triggers a React state update; React batches updates per timer tick.',
-        'Event-to-display latency is a proxy: per-event main-thread processing time. There is no worker publication hand-off in naive mode.',
+        'Event-to-display latency is a proxy: amortised per-event main-thread processing time sampled over 256-event windows. There is no worker hand-off in naive mode.',
         'Buffer utilization reaches 100% when the bounded inbox is full; oldest records are evicted and counted as dropped.',
         'Frame rate is approximated with requestAnimationFrame and long tasks come from PerformanceObserver where supported.',
       ];
@@ -639,8 +650,9 @@ export function useBenchmarkLab(): BenchmarkLab {
         prevProcessed: 0,
         queue: [],
         latencies: new NumericRingBuffer(4096),
-        latencySumUs: 0,
-        latencySamples: 0,
+        totalProcessMs: 0,
+        latencyAccumMs: 0,
+        latencyAccumEvents: 0,
         peakBufferUtilization: 0,
         lastUtilization: 0,
         eventCounter: 0,
@@ -668,8 +680,8 @@ export function useBenchmarkLab(): BenchmarkLab {
         current.requestedSoFar += count;
 
         try {
+          const loopStarted = performance.now();
           for (let i = 0; i < count; i += 1) {
-            const eventStart = performance.now();
             current.eventCounter += 1;
             // Deliberately naive: object allocation, validation, bounded inbox and setState per event.
             const event = {
@@ -687,11 +699,17 @@ export function useBenchmarkLab(): BenchmarkLab {
             current.received += 1;
             current.processed += 1;
             setNaiveNonce((value) => (value + 1) % 1_000_000);
-
-            const latencyUs = (performance.now() - eventStart) * 1000;
-            current.latencies.push(latencyUs);
-            current.latencySumUs += latencyUs;
-            current.latencySamples += 1;
+          }
+          if (count > 0) {
+            const loopMs = performance.now() - loopStarted;
+            current.totalProcessMs += loopMs;
+            current.latencyAccumMs += loopMs;
+            current.latencyAccumEvents += count;
+            if (current.latencyAccumEvents >= 256) {
+              current.latencies.push((current.latencyAccumMs * 1000) / current.latencyAccumEvents);
+              current.latencyAccumMs = 0;
+              current.latencyAccumEvents = 0;
+            }
           }
         } catch (tickError) {
           failRun(tickError instanceof Error ? tickError.message : 'Naive benchmark failed.');

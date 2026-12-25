@@ -87,9 +87,10 @@ export function Topbar() {
             onClick={() => updatePreferences({ sidebarCollapsed: !preferences.sidebarCollapsed })}
             className="topbar-hide-tablet"
           />
-          <Link to="/" className="topbar-brand-mobile" aria-label="PulseGrid home">
+          <Link to="/" className="topbar-brand-mobile">
             <BrandMark size={26} />
             PULSE<span style={{ color: 'var(--accent)' }}>GRID</span>
+            <span className="sr-only"> home</span>
           </Link>
           <nav className="crumbs" aria-label="Breadcrumb">
             <span>Workspace</span>
@@ -104,7 +105,6 @@ export function Topbar() {
           type="button"
           className="topbar-search"
           onClick={() => openPalette()}
-          aria-label="Search instruments, services and events, or open commands"
           aria-keyshortcuts="Control+K"
         >
           <Search size={15} aria-hidden="true" />
@@ -123,7 +123,6 @@ export function Topbar() {
             type="button"
             className={cx('topbar-status', statusClass)}
             onClick={toggleStream}
-            aria-label={`${statusLabel(connection)} stream. Click to ${connection === 'paused' ? 'resume' : connection === 'error' ? 'retry' : 'pause'}.`}
             title={stream.connectionMessage ?? `${statusLabel(connection)} synthetic stream`}
           >
             <span className="live-dot" aria-hidden="true" />
@@ -134,6 +133,9 @@ export function Topbar() {
             {connection === 'external' ? (
               <span className="status-rate">· {stream.external.received.toLocaleString('en-US')}</span>
             ) : null}
+            <span className="sr-only">
+              {` stream. Activate to ${connection === 'paused' ? 'resume' : connection === 'error' ? 'retry' : 'pause'}.`}
+            </span>
           </button>
 
           <IconButton

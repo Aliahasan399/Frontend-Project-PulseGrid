@@ -410,9 +410,9 @@ export default function ReplayPage() {
                 <div className="replay-transport">
                   <div className="btn-group">
                     <Button size="sm" icon={RotateCcw} onClick={restart}>Restart</Button>
-                    <Button size="sm" icon={ArrowLeftToLine} onClick={() => seek(elapsedMs - 5000)} aria-label="Skip back five seconds">5s back</Button>
+                    <Button size="sm" icon={ArrowLeftToLine} onClick={() => seek(elapsedMs - 5000)} title="Skip back five seconds">5s back</Button>
                     <Button size="sm" variant="primary" icon={playing ? Pause : Play} onClick={togglePlay}>{playing ? 'Pause' : elapsedMs >= recording.durationMs ? 'Replay' : 'Play'}</Button>
-                    <Button size="sm" icon={ArrowRightToLine} onClick={() => seek(elapsedMs + 5000)} aria-label="Skip forward five seconds">5s ahead</Button>
+                    <Button size="sm" icon={ArrowRightToLine} onClick={() => seek(elapsedMs + 5000)} title="Skip forward five seconds">5s ahead</Button>
                   </div>
                   <div className="replay-speed">
                     <span className="eyebrow">Speed</span>
@@ -508,7 +508,7 @@ export default function ReplayPage() {
                 {visibleEvents.length === 0 ? (
                   <EmptyState icon={History} title="No events in this slice" description="Advance the playback cursor to reveal recorded sampled events." />
                 ) : (
-                  <div className="replay-events" ref={eventsScrollRef}>
+                  <div className="replay-events" ref={eventsScrollRef} tabIndex={0} role="region" aria-label="Replayed events up to the current playback cursor">
                     <div style={{ height: `${eventsVirtualizer.getTotalSize()}px`, position: 'relative' }}>
                       {eventsVirtualizer.getVirtualItems().map((virtualRow) => {
                         const event = visibleEvents[virtualRow.index];

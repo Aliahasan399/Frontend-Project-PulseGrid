@@ -636,6 +636,7 @@ export default function AlertsPage() {
                 onChange={(event) => updateForm('name', event.target.value)}
                 placeholder="e.g. Payments P95 breach"
                 maxLength={80}
+                aria-label="Rule name"
                 aria-invalid={formErrors.some((error) => error.startsWith('name'))}
               />
               <span className="field-hint">3–64 characters. Shown in alerts, notifications and incidents.</span>
@@ -649,12 +650,13 @@ export default function AlertsPage() {
                 placeholder="What does this rule protect? Add operator context."
                 maxLength={240}
                 rows={2}
+                aria-label="Description"
               />
             </label>
 
             <label className="field">
               <span className="field-label">Source scope</span>
-              <select className="select" value={form.scope} onChange={(event) => handleScopeChange(event.target.value as AlertScope)}>
+              <select className="select" value={form.scope} onChange={(event) => handleScopeChange(event.target.value as AlertScope)} aria-label="Source scope">
                 <option value="instrument">Market instrument</option>
                 <option value="service">Infrastructure service</option>
                 <option value="global">All services (fleet aggregate)</option>
@@ -663,7 +665,7 @@ export default function AlertsPage() {
             <label className="field">
               <span className="field-label">Target</span>
               {form.scope === 'instrument' ? (
-                <select className="select" value={form.targetId} onChange={(event) => updateForm('targetId', event.target.value)}>
+                <select className="select" value={form.targetId} onChange={(event) => updateForm('targetId', event.target.value)} aria-label="Target">
                   {INSTRUMENTS.map((instrument) => (
                     <option key={instrument.symbol} value={instrument.symbol}>
                       {instrument.symbol} · {instrument.name}
@@ -671,7 +673,7 @@ export default function AlertsPage() {
                   ))}
                 </select>
               ) : form.scope === 'service' ? (
-                <select className="select" value={form.targetId} onChange={(event) => updateForm('targetId', event.target.value)}>
+                <select className="select" value={form.targetId} onChange={(event) => updateForm('targetId', event.target.value)} aria-label="Target">
                   {SERVICES.map((service) => (
                     <option key={service.id} value={service.id}>
                       {service.name} ({service.id})
@@ -679,13 +681,13 @@ export default function AlertsPage() {
                   ))}
                 </select>
               ) : (
-                <input className="input" value="All services · request-weighted aggregate" readOnly aria-readonly="true" />
+                <input className="input" value="All services · request-weighted aggregate" readOnly aria-readonly="true" aria-label="Target" />
               )}
             </label>
 
             <label className="field">
               <span className="field-label">Metric</span>
-              <select className="select" value={form.metric} onChange={(event) => handleMetricChange(event.target.value as AlertMetric)}>
+              <select className="select" value={form.metric} onChange={(event) => handleMetricChange(event.target.value as AlertMetric)} aria-label="Metric">
                 {selectedMetricOptions.map((option) => (
                   <option key={option.value} value={option.value}>
                     {option.label} ({option.unit})
@@ -695,7 +697,7 @@ export default function AlertsPage() {
             </label>
             <label className="field">
               <span className="field-label">Condition</span>
-              <select className="select" value={form.operator} onChange={(event) => updateForm('operator', event.target.value as AlertOperator)}>
+              <select className="select" value={form.operator} onChange={(event) => updateForm('operator', event.target.value as AlertOperator)} aria-label="Condition">
                 {ALERT_OPERATORS.map((operator) => (
                   <option key={operator.value} value={operator.value}>
                     {operator.label}
@@ -713,6 +715,7 @@ export default function AlertsPage() {
                 step="any"
                 value={form.threshold}
                 onChange={(event) => updateForm('threshold', event.target.value)}
+                aria-label="Threshold"
                 aria-invalid={formErrors.some((error) => error.startsWith('threshold'))}
               />
               <span className="field-hint">
@@ -725,7 +728,7 @@ export default function AlertsPage() {
             </label>
             <label className="field">
               <span className="field-label">Severity</span>
-              <select className="select" value={form.severity} onChange={(event) => updateForm('severity', event.target.value as AlertSeverity)}>
+              <select className="select" value={form.severity} onChange={(event) => updateForm('severity', event.target.value as AlertSeverity)} aria-label="Severity">
                 <option value="low">Low</option>
                 <option value="medium">Medium</option>
                 <option value="high">High</option>
@@ -735,7 +738,7 @@ export default function AlertsPage() {
 
             <label className="field">
               <span className="field-label">Evaluation window</span>
-              <select className="select" value={form.windowMs} onChange={(event) => updateForm('windowMs', Number(event.target.value))}>
+              <select className="select" value={form.windowMs} onChange={(event) => updateForm('windowMs', Number(event.target.value))} aria-label="Evaluation window">
                 {WINDOW_OPTIONS.map((option) => (
                   <option key={option.value} value={option.value}>
                     {option.label}
@@ -751,6 +754,7 @@ export default function AlertsPage() {
                 value={form.durationMs}
                 onChange={(event) => updateForm('durationMs', Number(event.target.value))}
                 disabled={form.operator !== 'gtForDuration'}
+                aria-label="Sustained duration"
               >
                 {DURATION_OPTIONS.map((option) => (
                   <option key={option.value} value={option.value}>
@@ -770,6 +774,7 @@ export default function AlertsPage() {
                 step={1}
                 value={form.cooldownSec}
                 onChange={(event) => updateForm('cooldownSec', event.target.value)}
+                aria-label="Cooldown (seconds)"
                 aria-invalid={formErrors.some((error) => error.startsWith('cooldownSec'))}
               />
               <span className="field-hint">Minimum gap between triggers for this rule.</span>

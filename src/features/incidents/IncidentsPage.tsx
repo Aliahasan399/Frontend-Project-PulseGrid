@@ -380,7 +380,8 @@ export default function IncidentsPage() {
           <ul className="incident-list">
             {filtered.map((incident) => (
               <li key={incident.id}>
-                <button type="button" className="incident-row" onClick={() => openIncident(incident)} aria-label={`Open incident ${incident.title}`}>
+                <button type="button" className="incident-row" onClick={() => openIncident(incident)}>
+                  <span className="sr-only">Open incident: </span>
                   <span className="incident-row-sev">
                     <SeverityBadge severity={incident.severity} />
                   </span>

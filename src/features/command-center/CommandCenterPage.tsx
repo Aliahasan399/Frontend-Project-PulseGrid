@@ -606,7 +606,12 @@ export default function CommandCenterPage() {
                           ) : (
                             notification.title
                           )}
-                          {!notification.read ? <span className="notif-unread-dot" aria-label="Unread" /> : null}
+                          {!notification.read ? (
+                            <>
+                              <span className="notif-unread-dot" aria-hidden="true" />
+                              <span className="sr-only">Unread: </span>
+                            </>
+                          ) : null}
                         </div>
                         <p className="cc-timeline-msg">{notification.message}</p>
                       </div>

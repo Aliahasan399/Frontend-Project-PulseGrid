@@ -44,7 +44,7 @@ import {
 } from '../../utils/format';
 import './performance.css';
 
-const RATE_OPTIONS = [100, 1000, 5000, 10000, 25000, 50000, 100000];
+const RATE_OPTIONS = [100, 1000, 2000, 5000, 10000, 25000, 50000, 100000];
 const DURATION_OPTIONS = [5, 10, 15, 30];
 const PUBLICATION_OPTIONS = [50, 100, 200, 500];
 const QUEUE_OPTIONS = [4096, 16384, 65536];
@@ -316,7 +316,7 @@ export default function PerformanceLabPage() {
             </li>
             <li>
               <span className="lab-layer-icon"><Gauge size={15} aria-hidden="true" /></span>
-              <div><strong>Worker processing</strong><p>Event generation, validation, normalisation and typed-array writes. Per-event processing time is sampled per 512-event chunk.</p></div>
+              <div><strong>Worker processing</strong><p>Event generation, validation, normalisation and typed-array writes. Per-event processing time is sampled across 1,024-event windows inside the worker.</p></div>
             </li>
             <li>
               <span className="lab-layer-icon"><Database size={15} aria-hidden="true" /></span>
@@ -409,13 +409,13 @@ export default function PerformanceLabPage() {
             <Panel
               eyebrow="Processing, hand-off and browser health"
               title="Latency and responsiveness"
-              subtitle={shownResult ? `Averaged across ${formatNumber(shownResult.processedEvents, 0)} processed events.` : 'Per-event processing is sampled inside the worker per 512-event chunk.'}
+              subtitle={shownResult ? `Averaged across ${formatNumber(shownResult.processedEvents, 0)} processed events.` : 'Per-event processing is amortised across 1,024-event windows inside the worker.'}
             >
               <div className="lab-stat-grid">
                 <div><span className="eyebrow">Avg processing</span><strong className="mono">{displayDash(avgProcessingUs, (value) => `${value.toFixed(3)} µs`)}</strong><small>per processed event</small></div>
-                <div><span className="eyebrow">P50 processing</span><strong className="mono">{displayDash(p50, (value) => `${value.toFixed(3)} µs`)}</strong><small>chunk-sample median</small></div>
-                <div><span className="eyebrow">P95 processing</span><strong className="mono">{displayDash(p95, (value) => `${value.toFixed(3)} µs`)}</strong><small>chunk-sample 95th percentile</small></div>
-                <div><span className="eyebrow">P99 processing</span><strong className="mono">{displayDash(p99, (value) => `${value.toFixed(3)} µs`)}</strong><small>chunk-sample tail</small></div>
+                <div><span className="eyebrow">P50 processing</span><strong className="mono">{displayDash(p50, (value) => `${value.toFixed(3)} µs`)}</strong><small>sample-window median</small></div>
+                <div><span className="eyebrow">P95 processing</span><strong className="mono">{displayDash(p95, (value) => `${value.toFixed(3)} µs`)}</strong><small>sample-window 95th percentile</small></div>
+                <div><span className="eyebrow">P99 processing</span><strong className="mono">{displayDash(p99, (value) => `${value.toFixed(3)} µs`)}</strong><small>sample-window tail</small></div>
                 <div><span className="eyebrow">Avg event → display</span><strong className="mono">{displayDash(avgDisplay, (value) => `${value.toFixed(3)} ms`)}</strong><small>{shownResult?.mode === 'naive' ? 'naive proxy = per-event processing' : 'worker publication to main-thread handler'}</small></div>
                 <div><span className="eyebrow">P95 event → display</span><strong className="mono">{displayDash(p95Display, (value) => `${value.toFixed(3)} ms`)}</strong><small>{shownResult?.mode === 'optimized' ? 'excludes browser paint time' : 'naive proxy p95'}</small></div>
                 <div><span className="eyebrow">Frame rate (rAF)</span><strong className="mono">{displayDash(fps, (value) => `${value.toFixed(1)} fps`)}</strong><small>{shownResult ? `min ${shownResult.minFps.toFixed(1)} fps · approximate` : 'running average · approximate'}</small></div>
@@ -444,7 +444,7 @@ export default function PerformanceLabPage() {
               <Panel
                 eyebrow="Measured samples across the run"
                 title="Processing latency"
-                subtitle="P50 and P95 per-event processing time sampled per chunk."
+                subtitle="P50 and P95 per-event processing time, amortised over 1,024-event windows. Early windows include JIT warm-up."
                 actions={<Badge tone="neutral">avg {shownResult.avgProcessingUs.toFixed(3)} µs</Badge>}
               >
                 <EChart option={latencyOption} height={248} ariaLabel={`Benchmark processing latency over time. Average ${shownResult.avgProcessingUs.toFixed(3)} microseconds, P95 ${shownResult.p95ProcessingUs.toFixed(3)} microseconds.`} />

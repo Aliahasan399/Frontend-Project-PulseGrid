@@ -130,7 +130,12 @@ export function NotificationCenter({ open, onClose }: { open: boolean; onClose: 
                 </span>
                 <span className="notif-copy">
                   <span className="notif-title">
-                    {!notification.read ? <span className="notif-unread-dot" aria-label="Unread" /> : null}
+                    {!notification.read ? (
+                      <>
+                        <span className="notif-unread-dot" aria-hidden="true" />
+                        <span className="sr-only">Unread: </span>
+                      </>
+                    ) : null}
                     {notification.title}
                   </span>
                   <span className="notif-msg" style={{ display: 'block' }}>
