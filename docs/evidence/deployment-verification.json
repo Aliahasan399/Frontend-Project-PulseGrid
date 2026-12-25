@@ -1,7 +1,7 @@
 {
   "label": "deployment",
   "url": "https://aliahasan399.github.io/Frontend-Project-PulseGrid/",
-  "startedAt": "2026-12-25T08:38:01.541Z",
+  "startedAt": "2026-12-25T11:42:44.470Z",
   "browser": "Chrome 159.0.8154.113 (headless, Playwright channel chrome)",
   "checks": [
     {
@@ -28,11 +28,6 @@
       "name": "Hashed JS asset loads with JavaScript content type",
       "pass": true,
       "detail": "status 200; cache max-age=600"
-    },
-    {
-      "name": "Unknown nested route status observed",
-      "pass": true,
-      "detail": "recorded per route below"
     },
     {
       "name": "Route / renders \"Operations overview\"",
@@ -107,7 +102,7 @@
     {
       "name": "Synthetic worker starts and topbar reports Live",
       "pass": true,
-      "detail": "Live · 1,199/s stream. Activate to pause."
+      "detail": "Live · 1,202/s stream. Activate to pause."
     },
     {
       "name": "Command Center Canvas charts render",
@@ -142,7 +137,7 @@
     {
       "name": "Traffic Spike trigger produces a real evaluated alert",
       "pass": true,
-      "detail": "HIGH Payments API P95 breach ACTIVE just now Payments API: API P95 latency reached 718.5 ms. Rule: API P95 latency > 480 ms for 3s"
+      "detail": "HIGH Payments API P95 breach ACTIVE just now Payments API: API P95 latency reached 720.1 ms. Rule: API P95 latency > 480 ms for 3s"
     },
     {
       "name": "Alert acknowledgement updates inbox",
@@ -156,7 +151,7 @@
     },
     {
       "name": "Incident can be assigned, noted, advanced and resolved",
-      "pass": false,
+      "pass": true,
       "detail": ""
     },
     {
@@ -167,7 +162,7 @@
     {
       "name": "Performance Laboratory completes a measured worker run",
       "pass": true,
-      "detail": "processed 999/s of 1000/s requested"
+      "detail": "processed 998/s of 1000/s requested"
     },
     {
       "name": "Session Replay plays, pauses and scrubs recorded frames",
@@ -210,9 +205,9 @@
       "detail": "0 errors"
     },
     {
-      "name": "No failed asset or worker requests",
-      "pass": false,
-      "detail": "1 failed"
+      "name": "No failed asset or worker requests (navigation-aborted prefetches reported separately)",
+      "pass": true,
+      "detail": "0 unexpected, 1 aborted by navigation"
     }
   ],
   "routes": [
@@ -294,7 +289,7 @@
     "permissionsPolicy": null
   },
   "assetHeaders": {
-    "url": "https://aliahasan399.github.io/Frontend-Project-PulseGrid/assets/index-BEG_imjy.js",
+    "url": "https://aliahasan399.github.io/Frontend-Project-PulseGrid/assets/index-_noZ6QGD.js",
     "status": 200,
     "cacheControl": "max-age=600",
     "contentType": "application/javascript; charset=utf-8"
@@ -304,17 +299,18 @@
   ],
   "benchmarkSmoke": {
     "requestedRate": 1000,
-    "generatedRate": 999,
-    "processedRate": 999,
+    "generatedRate": 998,
+    "processedRate": 998,
     "droppedEvents": 0
   },
   "consoleErrors": [],
   "expectedDocumentFallback404s": 21,
   "pageErrors": [],
-  "failedRequests": [
+  "failedRequests": [],
+  "abortedNavigationRequests": [
     "https://aliahasan399.github.io/Frontend-Project-PulseGrid/assets/jetbrains-mono-greek-wght-normal-Bw9x6K1M.woff2 :: net::ERR_ABORTED"
   ],
-  "finishedAt": "2026-12-25T08:38:42.140Z",
-  "passed": 39,
-  "failed": 3
+  "finishedAt": "2026-12-25T11:43:16.175Z",
+  "passed": 40,
+  "failed": 1
 }

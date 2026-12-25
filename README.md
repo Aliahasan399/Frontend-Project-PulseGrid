@@ -2,9 +2,14 @@
 
 **Browser-native market intelligence and infrastructure observability, built frontend-only with React, TypeScript, Web Workers, typed-array buffers, Canvas charts and virtualised tables.**
 
-All market prices, service metrics, alerts and incidents are **simulated locally**. PulseGrid has no backend, no account system, no API keys and no mandatory network connection.
+> **All market prices, service metrics, alerts and incidents are simulated locally.** PulseGrid has no backend, no account system, no API keys and no mandatory network connection.
 
-- **Live demo build:** run `pnpm install && pnpm build && pnpm preview` → <http://localhost:4173>
+**Live demo:** <https://aliahasan399.github.io/Frontend-Project-PulseGrid/>  
+**Case study:** [docs/CASE_STUDY.md](docs/CASE_STUDY.md) · **Portfolio profile:** [docs/PORTFOLIO_PROFILE.md](docs/PORTFOLIO_PROFILE.md) · **Interview pack:** [demo](docs/INTERVIEW_DEMO_SCRIPT.md) · [Q&A](docs/INTERVIEW_QA.md) · [revision sheet](docs/INTERVIEW_QUICK_REVISION.md)
+
+[![Deploy PulseGrid](https://github.com/Aliahasan399/Frontend-Project-PulseGrid/actions/workflows/deploy-pages.yml/badge.svg)](https://github.com/Aliahasan399/Frontend-Project-PulseGrid/actions/workflows/deploy-pages.yml) [![CI](https://github.com/Aliahasan399/Frontend-Project-PulseGrid/actions/workflows/ci.yml/badge.svg)](https://github.com/Aliahasan399/Frontend-Project-PulseGrid/actions/workflows/ci.yml)
+
+- **Local preview:** `pnpm install && pnpm build && pnpm preview` → <http://localhost:4173>
 - **Repository:** <https://github.com/Aliahasan399/Frontend-Project-PulseGrid>
 - **Local project directory:** `F:\FrontendProject(PulseGrid  )`
 - **Product tour inside the app:** sidebar **Product tour** or `Ctrl+K` → *Open product tour*
@@ -119,7 +124,7 @@ Additional captures: `01b-command-center-traffic-spike.png`, `12b-light-market-i
 ### Performance Laboratory
 - Optimised worker strategy and naive main-thread strategy (capped at 2,000 events/sec for safety).
 - Target rates 100 to 100,000 events/sec, durations 5/10/15/30 s, publication 50/100/200/500 ms, inbox capacity 4,096/16,384/65,536.
-- Displays requested rate, generated/received/processed/aggregated rates, coalesced/dropped events, buffer utilisation/peak, processing avg/P50/P95/P99, event-to-display avg/P95, rAF frame rate, long tasks and heap delta where available.
+- Displays requested rate, generated/received/processed/aggregated rates, coalesced/dropped events, buffer utilisation/peak, processing avg/P50/P95/P99, publish?handler latency avg/P95 (paint excluded), rAF callback cadence, long tasks and heap delta where available.
 - Measured throughput/latency charts from the recorded samples, methodology notes, persisted history (max 40 runs), JSON/CSV export and saved-run inspection.
 
 ### Workspace and global tools
@@ -257,57 +262,78 @@ docs/                            Architecture, performance, QA, a11y, security, 
 
 ## 7. Measured benchmark results (actual, not marketing)
 
-Full raw data: [docs/benchmark-results.json](docs/benchmark-results.json) · [docs/benchmark-results.csv](docs/benchmark-results.csv) · environment: [docs/benchmark-environment.json](docs/benchmark-environment.json).
+**Two separate runs are preserved; they are not combined.**
 
-**Environment:** Chrome 159.0.8154.113 (headless via Playwright `channel: chrome`), Windows 11 (10.0.26300), Intel Core i5-12400 (12 logical CPUs), 15.6 GB RAM. Measured 2026-12-25T07:03:31Z while the live synthetic stream was running in the background. `pnpm benchmark` reproduces the run.
+| Evidence | When | Labels |
+| --- | --- | --- |
+| Historical v1: [docs/benchmark-results.json](docs/benchmark-results.json) ? [.csv](docs/benchmark-results.csv) ? [environment](docs/benchmark-environment.json) | 2026-12-25T07:03:31Z | Field named `eventToDisplayMs` / ?Event?display? at the time |
+| Post-rename v2: [docs/evidence/benchmark-v2/benchmark-results.json](docs/evidence/benchmark-v2/benchmark-results.json) ? [.csv](docs/evidence/benchmark-v2/benchmark-results.csv) ? [environment](docs/evidence/benchmark-v2/benchmark-environment.json) | 2026-12-25T10:55:24Z | Field renamed `publicationToHandlerMs` / ?Publish?handler?; rAF cadence relabelled |
 
-| Strategy | Requested | Duration | Generated/s | Processed/s | Avg proc. µs | P50 µs | P95 µs | P99 µs | Event→display avg / P95 ms | avg / min FPS | Dropped | Heap Δ MB |
-| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | --- | --- | ---: | ---: |
-| Optimized worker | 1,000/s | 5 s | 999 | 999 | 0.521 | 0.000 | 1.942 | 3.394 | 0.208 / 1.295 | 75.2 / 75.0 | 0 | +9.33 |
-| Optimized worker | 10,000/s | 5 s | 9,985 | 9,985 | 0.122 | 0.096 | 0.384 | 0.778 | 0.386 / 1.030 | 75.4 / 75.0 | 0 | +11.10 |
-| Optimized worker | 50,000/s | 5 s | 49,932 | 49,932 | 0.062 | 0.000 | 0.278 | 0.421 | 0.409 / 2.270 | 75.6 / 75.0 | 0 | −3.39 |
-| Optimized worker | 100,000/s | 5 s | 99,862 | 99,862 | 0.026 | 0.000 | 0.113 | 0.336 | 0.113 / 0.425 | 75.6 / 75.0 | 0 | +23.94 |
-| Optimized worker | 100,000/s | 10 s | 99,930 | 99,930 | 0.012 | 0.000 | 0.065 | 0.141 | 0.147 / 0.925 | 75.1 / 75.0 | 0 | +22.17 |
-| Naive main thread | 1,000/s | 5 s | 999 | 999 | 1.863 | 1.786 | 3.597 | 4.086 | 0.002 / 0.004 (proxy) | 75.2 / 75.0 | 0 | +30.42 |
-| Naive main thread | 2,000/s | 5 s | 1,997 | 1,997 | 0.911 | 0.889 | 1.703 | 2.044 | 0.001 / 0.002 (proxy) | 75.2 / 75.0 | 0 | −9.62 |
+**Environment (both runs):** Chrome 159.0.8154.113 (headless via Playwright `channel: chrome`), Windows 11 (10.0.26300), Intel Core i5-12400 (12 logical CPUs), 15.6 GB RAM; live synthetic stream running in the same origin. `pnpm benchmark` reproduces the run (set `BENCHMARK_OUT` to choose an output folder).
+
+### v2 run (current labels)
+
+| Strategy | Requested | Duration | Generated/s | Processed/s | Avg proc. ?s | P95 ?s | P99 ?s | Publish?handler avg / P95 ms | rAF cadence avg/min fps | Dropped | Heap ? MB |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | --- | --- | ---: | ---: |
+| Optimized worker | 1,000/s | 5 s | 999 | 999 | 0.461 | 1.905 | 2.962 | 0.115 / 0.395 | 75.8 / 75.0 | 0 | +10.19 |
+| Optimized worker | 10,000/s | 5 s | 9,986 | 9,986 | 0.070 | 0.255 | 0.337 | 0.071 / 0.530 | 75.4 / 75.0 | 0 | +9.82 |
+| Optimized worker | 50,000/s | 5 s | 49,922 | 49,922 | 0.020 | 0.096 | 0.250 | 0.155 / 0.910 | 75.2 / 75.0 | 0 | ?3.69 |
+| Optimized worker | 100,000/s | 5 s | 99,858 | 99,858 | 0.012 | 0.066 | 0.125 | 0.079 / 0.465 | 75.2 / 75.0 | 0 | +9.79 |
+| Optimized worker | 100,000/s | 10 s | 99,926 | 99,926 | 0.012 | 0.065 | 0.126 | 0.058 / 0.100 | 75.1 / 75.0 | 0 | +7.35 |
+| Naive main thread | 1,000/s | 5 s | 999 | 999 | 1.742 | 4.261 | 4.910 | 0.002 / 0.004 (proxy) | 75.2 / 75.0 | 0 | +4.73 |
+| Naive main thread | 2,000/s | 5 s | 1,997 | 1,997 | 1.182 | 1.817 | 2.218 | 0.001 / 0.002 (proxy) | 75.2 / 75.0 | 0 | ?7.01 |
+
+### Historical v1 run (preserved as originally measured)
+
+Optimized worker processed 999 / 9,985 / 49,932 / 99,862 (5 s) / 99,930 (10 s) events/sec at 1k / 10k / 50k / 100k / 100k requested, 0 dropped; naive 999 and 1,997 processed/sec at 1k and 2k requested, 0 dropped. The v1 JSON keeps its original field name `eventToDisplayMs`; it meant the same thing then described more precisely below ? a hand-off measurement, not screen paint.
 
 How to read this honestly:
 
-- **The optimized workload kept up at 100,000 events/sec on this machine.** The synthetic benchmark loop is deliberately lightweight (xorshift values → typed queue → validation → ring buffer/aggregate writes). These numbers should not be generalised to heavier real-world payload parsing or network ingestion.
-- **Requested ≠ achieved by definition.** At 100k × 5 s, 99,862 events/sec were generated/processed versus 100,000 requested (99.86%); the 10-second run reached 99,930/sec (99.93%). Zero events were dropped.
-- **P50 processing can read 0.000 µs** because Chrome clamps `performance.now()` to roughly 100 µs granularity without cross-origin isolation; individual short ticks often measure as 0. We accumulate tick time over 1,024-event windows and report the amortised per-event time, so P95/P99 and averages are more informative than P50 at low rates. Early windows include JIT warm-up, which is why lower rates show higher per-event times.
-- **Naive mode is capped at 2,000 events/sec** and is measured as a main-thread proxy. At 2,000/s for 5 s the bounded inbox reached 60.94% occupancy; no overflow occurred during this short run. At longer durations the drop-oldest policy would begin evicting and counting dropped events.
-- **FPS (~75)** is a `requestAnimationFrame` approximation in headless Chrome, not a paint-latency measurement. Headful rendering and different displays will differ.
-- **Long tasks were 0** on this fast machine during these workloads; the PerformanceObserver path is still implemented and reports where supported.
-- **Memory delta is noisy** (`performance.memory` is a non-standard Chromium estimate affected by GC timing). Negative deltas are real observations, not errors; other browsers show “Unavailable”.
-- **Event-to-display latency** measures worker publication → main-thread message handler using shared epoch time (not `performance.now()` zero, which differs between worker and window). Browser paint time is excluded. In naive mode it is a proxy equal to amortised per-event processing time.
-- These were **headless Chrome 159** runs; the app itself runs in regular desktop Chrome/Edge. Exact figures will vary by run. No value in the docs was extrapolated.
+- **The optimized workload kept up at 100,000 events/sec on this machine.** The synthetic benchmark loop is deliberately lightweight (xorshift values ? typed queue ? validation ? ring buffer/aggregate writes). These numbers should not be generalised to heavier real-world payload parsing or network ingestion.
+- **Requested ? achieved by definition.** In v2 at 100k ? 5 s, 99,858 events/sec were generated/processed versus 100,000 requested (99.86%); the 10-second run reached 99,926/sec (99.93%). Zero events were dropped.
+- **P50 processing can read 0.000 ?s** because Chrome clamps `performance.now()` to roughly 100 ?s granularity without cross-origin isolation; individual short ticks often measure as 0. Tick time is accumulated over 1,024-event windows and reported as amortised per-event time, so P95/P99 and averages are more informative than P50. Early windows include JIT warm-up, which is why lower rates show higher per-event times.
+- **Naive mode is capped at 2,000 events/sec** and is measured as a main-thread proxy. At 2,000/s for 5 s the bounded inbox reached 60.96% occupancy; no overflow occurred during this short run. At longer durations the drop-oldest policy would begin evicting and counting dropped events.
+- **Publish?handler latency** measures worker snapshot publication epoch (`performance.timeOrigin + performance.now()`) to the main-thread message handler. It excludes rendering and paint and is **not** a screen-presentation measurement. In naive mode it is a proxy equal to amortised per-event processing time.
+- **rAF cadence (~75)** is a `requestAnimationFrame` callback count, not paint duration. `scripts/audit-raf-cadence.mjs` measured ~72.6 fps on `about:blank` in headless Chrome and Edge, 71.8 in Firefox, 62.1 in WebKit: headless Chromium emits at its own ~75 Hz cadence regardless of application load (see `docs/evidence/raf-cadence-audit.json`).
+- **Long tasks were 0** on this machine during these workloads; the PerformanceObserver path is still implemented and reports where supported.
+- **Memory delta is noisy** (`performance.memory` is a non-standard Chromium estimate affected by GC timing). Negative deltas are real observations, not errors; other browsers show ?Unavailable?.
+- Exact figures will vary by run. No value in the docs was extrapolated.
+
+Full methodology: [docs/PERFORMANCE.md](docs/PERFORMANCE.md).
 
 ---
 
 ## 8. Testing and verification
 
-Executed on the final tree (commands and observed results):
+Executed on the final tree and in GitHub Actions (see `docs/PRODUCTION_VERIFICATION.md`, `docs/CROSS_BROWSER_REPORT.md`, `docs/LIGHTHOUSE_REPORT.md`):
 
 | Check | Command | Result |
 | --- | --- | --- |
 | TypeScript strict | `pnpm typecheck` | passed |
-| ESLint | `pnpm lint` | passed |
-| Unit + integration (Vitest) | `pnpm test` | 9 files, 72 tests passed |
-| Production build | `pnpm build` | passed (route-level chunks, worker chunks emitted) |
-| Playwright E2E | `pnpm test:e2e` | see `docs/QA_REPORT.md` for final count |
-| Accessibility | included in E2E (`responsive-a11y.spec.ts`) | 0 serious/critical WCAG 2.1 A/AA axe violations on 10 routes (dark) and 3 routes (light) |
-| Responsive | included in E2E | no page-level horizontal overflow at 390×844 or 768×1024 across 10 routes |
-| Real benchmark | `pnpm benchmark` | 7 runs recorded in `docs/benchmark-results.*` |
+| ESLint | `pnpm lint` | passed, 0 warnings |
+| Unit + integration (Vitest) | `pnpm test` | 9 files, **72 tests passed** |
+| Production build | `pnpm build` | passed (route-level chunks, worker chunks, CSP meta, 404 fallback) |
+| Playwright E2E ? Chrome 159 (installed) | `pnpm test:e2e` | **16 passed** |
+| Playwright E2E ? Edge 159 (installed) | `pnpm test:e2e:edge` | **16 passed** |
+| Playwright E2E ? Firefox 162 (Playwright bundle) | `pnpm exec playwright test --project=firefox` | **16 passed** |
+| Playwright E2E ? WebKit 27.2 (Playwright bundle) | `pnpm exec playwright test --project=webkit` | **16 passed** (not native Safari) |
+| GitHub Actions CI | `.github/workflows/ci.yml` | quality job + E2E matrix (chromium, firefox, webkit) ? see run links in `docs/PRODUCTION_VERIFICATION.md` |
+| Accessibility | included in E2E (`responsive-a11y.spec.ts`) | 0 serious/critical WCAG 2.1 A/AA axe violations on 10 routes (dark) and 3 routes (light) in Chrome, Edge, Firefox, WebKit |
+| Responsive | included in E2E | no page-level horizontal overflow at 390?844 or 768?1024 across 10 routes |
+| Public deployment | `node scripts/verify-deployment.mjs` | 40 checks passed against GitHub Pages |
+| Dependency audit | `pnpm audit` | 0 vulnerabilities |
+| Secret scan | `gitleaks detect` | 0 leaks |
+| Real benchmark | `pnpm benchmark` | v1 and v2 runs recorded, 0 page errors |
+| Lighthouse | `node scripts/run-lighthouse.mjs` | see `docs/LIGHTHOUSE_REPORT.md` (dev-mode cold load; limitations documented) |
 | Screenshots | `pnpm screenshots` | 17 captures in `docs/screenshots/` with zero page errors |
 
 Test coverage highlights:
 
 - **Unit:** R-7 percentiles, ring buffer wrap/average/reset, bounded queue policies, deterministic engine replay equality, scenario coupling, price shock, error/failure scenarios, event sampling bounds, catch-up/drop accounting, alert operators/cooldown/sustained reset/% change, six default rules quiet at baseline, CPU and NOVA rules firing in their scenarios, incident transitions/assignment/notes/reopen, CSV injection protection, preference validation and import rejection, WebSocket URL/event normalisation, replay determinism/export/import validation, IndexedDB round-trip with `fake-indexeddb`.
 - **Integration (jsdom):** PreferencesProvider theme/accent/persistence/reset, ToastProvider rendering/dismissal, modal dialog open/close, ConfirmDialog callbacks, MetricCard/SeverityBadge/Switch/Segmented controls.
-- **E2E:** every route, theme persistence, command palette entity + command search, topbar pause/resume/refresh, traffic-spike alert → auto-incident → owner/note/status/resolve → reload persistence, manual incident, rule validation/creation, desktop permission opt-in, watchlist persistence, chart type/symbol switching, comparison, portfolio add/validation, service-failure propagation and service detail, invalid service route, stream virtualisation/search/raw JSON/copy/CSV export/saved filter/columns/WebSocket validation/clear history, replay play/pause/scrub/speed/outage state/export-import round-trip, optimized + naive benchmarks/history/JSON export/reload, mobile bottom nav + drawer, keyboard skip link, axe WCAG scans in dark and light themes.
+- **E2E:** every route, theme persistence, command palette entity + command search, topbar pause/resume/refresh, traffic-spike alert ? auto-incident ? owner/note/status/resolve ? reload persistence, manual incident, rule validation/creation, desktop permission opt-in, watchlist persistence, chart type/symbol switching, comparison, portfolio add/validation, service-failure propagation and service detail, invalid service route, stream virtualisation/search/raw JSON/copy/CSV export/saved filter/columns/WebSocket validation/clear history, replay play/pause/scrub/speed/outage state/export-import round-trip, optimized + naive benchmarks/history/JSON export/reload, mobile bottom nav + drawer, keyboard skip link, axe WCAG scans in dark and light themes.
 
-Manual checks, limitations and remaining gaps are recorded in [docs/QA_REPORT.md](docs/QA_REPORT.md) and [docs/ACCESSIBILITY.md](docs/ACCESSIBILITY.md).
+Details: [docs/QA_REPORT.md](docs/QA_REPORT.md) (historical QA log), [docs/CROSS_BROWSER_REPORT.md](docs/CROSS_BROWSER_REPORT.md), [docs/SECURITY_AUDIT.md](docs/SECURITY_AUDIT.md), [docs/PRODUCTION_VERIFICATION.md](docs/PRODUCTION_VERIFICATION.md).
 
 ---
 
@@ -317,8 +343,9 @@ Manual checks, limitations and remaining gaps are recorded in [docs/QA_REPORT.md
 - Semantic landmarks (`aside`, `nav`, `header`, `main`), one `h1` per workspace, section `h2` headings, labelled controls, native `<dialog>` focus trapping and restore, visible focus rings, skip link, screen-reader-only status text, `aria-live` toast region, reduced-motion CSS, chart `role="img"` labels and numeric summaries.
 - Alert badges always pair colour with text and/or dot shape; red is never the only signal.
 - Command palette implements combobox/listbox semantics, arrow navigation, Enter, Escape and scroll-into-view.
-- Automated axe scan (Playwright + axe-core): **0 serious or critical violations** on `/command-center`, `/markets`, `/infrastructure`, `/stream`, `/alerts`, `/incidents`, `/replay`, `/performance`, `/settings`, `/engineering` in dark theme and on `/settings`, `/command-center`, `/stream` in light theme after token/contrast fixes.
-- Manual: skip link focus + Enter moves focus to `#main-content`; palette Escape closes; mobile nav and More drawer work; pinch/zoom not blocked (`viewport` has no `user-scalable=no`); reduced-motion media query disables CSS animation/transition durations; headless Chrome testing was used rather than a human screen-reader session.
+- Automated axe scan (Playwright + axe-core): **0 serious or critical violations** on `/command-center`, `/markets`, `/infrastructure`, `/stream`, `/alerts`, `/incidents`, `/replay`, `/performance`, `/settings`, `/engineering` in dark theme and on `/settings`, `/command-center`, `/stream` in light theme, in Chromium, Firefox, WebKit and Edge.
+- Manual/keyboard: skip link focus + Enter moves focus to `#main-content` (WebKit/Safari excludes links from default Tab order, so the WebKit test focuses it explicitly); palette Escape closes; mobile nav and More drawer work; pinch/zoom not blocked; reduced-motion media query disables CSS animation/transition durations. No human screen-reader session (NVDA/JAWS/VoiceOver) was performed.
+- Lighthouse (dev-mode) flagged mobile touch targets on compact controls; segmented controls, chips, link buttons and small buttons were enlarged to ?28?30 px afterwards. Not re-measured by Lighthouse.
 
 Details: [docs/ACCESSIBILITY.md](docs/ACCESSIBILITY.md).
 
@@ -332,10 +359,10 @@ Details: [docs/ACCESSIBILITY.md](docs/ACCESSIBILITY.md).
 - **CSV exports** prefix strings starting with `=`, `+`, `-`, `@`, tab or carriage return with `'`, reducing spreadsheet formula-injection risk. Numeric negatives remain numbers.
 - **External WebSocket URLs** accept only `ws://` or `wss://`, reject embedded credentials, cap length at 512, never persist endpoints/credentials, cap messages at 20 payload fields, validate severity/entity, ignore malformed frames and count them.
 - **Desktop notifications** are requested only from an explicit user toggle, never on load. Notification content is never sent to a server.
-- **Storage** is scoped to the local origin (`pulsegrid.preferences.v1`, IndexedDB `pulsegrid-local` → `kv`). Reset controls exist for preferences and workspace data. No secrets or API keys exist in the bundle.
-- **Limits:** this is a static frontend; there is no server-side CSP header included (hosting can add one), and browser extensions or someone with local device access can read local storage. No penetration test or SAST was run beyond dependency/lint checks.
+- **Storage** is scoped to the local origin (`pulsegrid.preferences.v1`, IndexedDB `pulsegrid-local` ? `kv`). Reset controls exist for preferences and workspace data. No secrets or API keys exist in the bundle.
+- **CSP:** production HTML carries a meta Content-Security-Policy (`script-src 'self'`, `style-src 'self' 'unsafe-inline'`, `font-src 'self' data:`, `img-src 'self' data: blob:`, `connect-src 'self' ws: wss:`, `worker-src 'self' blob:`, `object-src 'none'`, `base-uri 'self'`, `form-action 'none'`) with the theme-init script as an external same-origin file. GitHub Pages cannot send response-level headers (`X-Content-Type-Options`, `Referrer-Policy`, `Permissions-Policy`, `frame-ancestors`); HSTS is provided by GitHub Pages. No penetration test was run; `pnpm audit` reported 0 advisories and `gitleaks` 0 leaks on 2026-12-25.
 
-Details: [docs/SECURITY_AND_PRIVACY.md](docs/SECURITY_AND_PRIVACY.md).
+Details: [docs/SECURITY_AUDIT.md](docs/SECURITY_AUDIT.md) and [docs/SECURITY_AND_PRIVACY.md](docs/SECURITY_AND_PRIVACY.md).
 
 ---
 
@@ -352,8 +379,12 @@ pnpm typecheck    # tsc --noEmit
 pnpm lint         # ESLint flat config
 pnpm test         # Vitest unit + integration
 pnpm test:coverage# Vitest with v8 coverage summary
-pnpm test:e2e     # Playwright E2E (installed Chrome via channel: chrome)
-pnpm benchmark    # Real local benchmark → docs/benchmark-results.{json,csv}
+pnpm test:e2e     # Playwright E2E, Chromium project (installed Chrome via channel: chrome)
+pnpm test:e2e:all # all projects: chromium (Chrome), firefox, webkit
+pnpm test:e2e:edge # E2E in installed Microsoft Edge (channel msedge)
+pnpm benchmark    # Real local benchmark -> docs/ (or BENCHMARK_OUT folder)
+node scripts/run-lighthouse.mjs   # Lighthouse reports -> docs/evidence/lighthouse/
+node scripts/verify-deployment.mjs # Verify the public deployment
 pnpm screenshots  # Capture docs/screenshots from the production preview
 pnpm verify       # typecheck + lint + test + build
 ```
@@ -375,7 +406,7 @@ Playwright uses the installed Chrome channel (`channel: 'chrome'`), so no browse
 | `Notification` API | Yes | Yes | Yes (Safari 16+ desktop; limited mobile) |
 | Canvas, ResizeObserver, Clipboard API | Yes | Yes | Yes |
 
-Verified in Chrome 159 only. Firefox/Safari compatibility is designed for but not executed in this environment.
+Verified headless on Windows 11: Chrome 159.0.8154.113, Edge 159.0.4402.78, Playwright Firefox 162.0.1 and Playwright WebKit 27.2 ? 16/16 E2E tests each, plus GitHub Actions on ubuntu-latest. Playwright WebKit is not native Safari; no macOS/iOS Safari, real mobile device or screen-reader session was tested.
 
 ---
 
@@ -390,25 +421,35 @@ Verified in Chrome 159 only. Firefox/Safari compatibility is designed for but no
 - **Incident acknowledgement** is modelled as “assign to me + timeline note” rather than a separate status; lifecycle statuses are Investigating, Identified, Monitoring and Resolved.
 - **Alert evaluation cadence = snapshot cadence (50–500 ms)**, so sustained conditions are approximate to that interval. `gtForDuration` only implements “remains above”; availability uses “less than”.
 - **Light theme axe scan** covered three high-traffic routes rather than all ten; dark theme covered all ten. Automated scans cannot prove full WCAG conformance.
-- **No headful GPU/display benchmark or Firefox/Safari run** was executed; headless Chrome 159 numbers are the only measured results. rAF FPS in headless mode is an approximation and not a paint-cost measurement.
-- **P50 processing latency reads 0.000 µs at several rates** due to browser timer quantisation; average/P95/P99 and window count are more useful. Memory delta is noisy and Chromium-only.
-- **CI workflow not included/run.** All verification was local on the target machine.
-- **No public deployment** was requested or performed; the repo and local preview are the deliverables. PWA/service-worker offline install was considered optional and not implemented; normal functionality already requires no network because all assets are bundled.
+- **No headful GPU/display benchmark or native Safari run** was executed; headless Chrome 159 numbers are the measured benchmark results. rAF cadence in headless mode is an environment artefact (~75 Hz on a blank page), not a paint-cost measurement.
+- **P50 processing latency reads 0.000 ?s at several rates** due to browser timer quantisation; average/P95/P99 and window count are more useful. Memory delta is noisy and Chromium-only.
+- **Lighthouse evidence is limited.** Deep links on GitHub Pages return HTTP 404 to Lighthouse, and a production preview could not be audited cleanly; the saved Lighthouse reports are dev-mode cold-load runs with the synthetic stream paused, where mobile throttled LCP values are invalid artifacts. See `docs/LIGHTHOUSE_REPORT.md`.
+- **GitHub Pages hosting limits.** Deep links return HTTP 404 then boot the SPA via `404.html`; response-level security headers (CSP header, X-Content-Type-Options, Referrer-Policy, Permissions-Policy, frame-ancestors) cannot be set ? CSP is a meta tag only. Hashed assets are cached `max-age=600`, not immutable.
+- **CI dependency audit and secret scan** were run locally, not in CI. Dependabot is configured (weekly npm + Actions).
+- **No PWA/service-worker offline install** was implemented; normal functionality needs no network once assets are loaded because all assets are bundled.
 
 ---
 
 ## 14. Documentation index
 
-- [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) — diagrams and lifecycle explanations
-- [docs/PERFORMANCE.md](docs/PERFORMANCE.md) — performance engineering + benchmark methodology/results
-- [docs/QA_REPORT.md](docs/QA_REPORT.md) — commands, results, E2E coverage, manual checks
-- [docs/ACCESSIBILITY.md](docs/ACCESSIBILITY.md) — automated and manual accessibility evidence
-- [docs/SECURITY_AND_PRIVACY.md](docs/SECURITY_AND_PRIVACY.md) — inspected scope and findings
-- [docs/LIMITATIONS.md](docs/LIMITATIONS.md) — honest constraints and future improvements
-- [docs/FINAL_REPORT.md](docs/FINAL_REPORT.md) — A–L portfolio delivery report
-- [docs/PHASE_0_ASSESSMENT.md](docs/PHASE_0_ASSESSMENT.md) — verified environment and early decisions
-- [docs/adr/README.md](docs/adr/README.md) — architecture decision records
-- [docs/benchmark-results.json](docs/benchmark-results.json) / [.csv](docs/benchmark-results.csv)
+**Start here:** [Case study](docs/CASE_STUDY.md) ? [Portfolio profile](docs/PORTFOLIO_PROFILE.md) ? [Final report](docs/FINAL_REPORT.md) ? [Production verification](docs/PRODUCTION_VERIFICATION.md)
+
+| Document | Purpose |
+| --- | --- |
+| [docs/CASE_STUDY.md](docs/CASE_STUDY.md) | Senior-level engineering case study: problem, architecture, pipeline, decisions, challenges, limitations |
+| [docs/PORTFOLIO_PROFILE.md](docs/PORTFOLIO_PROFILE.md) | One-line, short, full descriptions, highlights, r?sum? bullets |
+| [docs/INTERVIEW_DEMO_SCRIPT.md](docs/INTERVIEW_DEMO_SCRIPT.md) | 5?7 minute live walkthrough |
+| [docs/INTERVIEW_QA.md](docs/INTERVIEW_QA.md) | 30 technical questions with answers |
+| [docs/INTERVIEW_QUICK_REVISION.md](docs/INTERVIEW_QUICK_REVISION.md) | Compact revision sheet |
+| [docs/NEXT_PROJECT_PROPOSAL.md](docs/NEXT_PROJECT_PROPOSAL.md) ? [docs/NEXT_PROJECT_MASTER_PROMPT.md](docs/NEXT_PROJECT_MASTER_PROMPT.md) | Portfolio gap analysis and next project brief (not started) |
+| [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) ? [docs/adr/README.md](docs/adr/README.md) | Mermaid architecture, lifecycle explanations, ADRs 0001?0005 |
+| [docs/PERFORMANCE.md](docs/PERFORMANCE.md) | Performance engineering, methodology, benchmark results, caveats |
+| [docs/PRODUCTION_VERIFICATION.md](docs/PRODUCTION_VERIFICATION.md) ? [docs/CROSS_BROWSER_REPORT.md](docs/CROSS_BROWSER_REPORT.md) | Public deployment checks and cross-browser results |
+| [docs/SECURITY_AUDIT.md](docs/SECURITY_AUDIT.md) ? [docs/SECURITY_AND_PRIVACY.md](docs/SECURITY_AND_PRIVACY.md) | Audit findings, headers, privacy posture |
+| [docs/LIGHTHOUSE_REPORT.md](docs/LIGHTHOUSE_REPORT.md) | Lighthouse conditions, scores and caveats |
+| [docs/ACCESSIBILITY.md](docs/ACCESSIBILITY.md) ? [docs/QA_REPORT.md](docs/QA_REPORT.md) | Accessibility evidence and historical QA log |
+| [docs/PRODUCTION_CHECKLIST.md](docs/PRODUCTION_CHECKLIST.md) ? [docs/LIMITATIONS.md](docs/LIMITATIONS.md) | Release checklist and honest limitations |
+| [docs/SCREENSHOTS.md](docs/SCREENSHOTS.md) ? [docs/benchmark-results.json](docs/benchmark-results.json) ? [docs/evidence/benchmark-v2/benchmark-results.json](docs/evidence/benchmark-v2/benchmark-results.json) | Real screenshots and raw measured evidence |
 
 ---
 

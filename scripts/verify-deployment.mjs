@@ -148,7 +148,8 @@ try {
   await page.goto(`${BASE}incidents`, { waitUntil: 'domcontentloaded' });
   const investigating = page.locator('.incident-row').filter({ hasText: 'Investigating' }).first();
   await investigating.waitFor({ timeout: 15_000 });
-  const incidentTitle = (await investigating.locator('.incident-row-title').innerText()).split('\n')[0]?.trim() ?? '';
+  const incidentTitle = (await investigating.locator('.incident-row-title').textContent())?.trim() ?? '';
+  const incidentId = (await page.locator('.incident-row').filter({ hasText: incidentTitle }).first().getAttribute('data-incident-id')) ?? '';
   await investigating.click();
   const drawer = page.getByRole('dialog');
   await drawer.waitFor();
@@ -167,8 +168,23 @@ try {
     resolvedInDrawer = false;
   }
   check('Incident can be assigned, noted, advanced and resolved', resolvedInDrawer);
+  // Reload only after IndexedDB has actually committed the resolved record (the app writes asynchronously).
+  await page.waitForFunction(async (title) => {
+    // title text includes the status badge after reload; match by prefix.
+    const record = await new Promise((resolve, reject) => {
+      const request = indexedDB.open('pulsegrid-local', 1);
+      request.onerror = () => reject(request.error);
+      request.onsuccess = () => {
+        const get = request.result.transaction('kv', 'readonly').objectStore('kv').get('pulsegrid.workspace.v1');
+        get.onsuccess = () => resolve(get.result);
+        get.onerror = () => reject(get.error);
+      };
+    });
+    const workspace = record;
+    return Boolean(workspace?.incidents?.some((incident) => (incident.title === title || incident.id === title) && incident.status === 'resolved'));
+  }, incidentId || incidentTitle, { timeout: 10_000 });
   await page.goto(`${BASE}incidents`, { waitUntil: 'domcontentloaded' });
-  const resolvedRow = page.locator('.incident-row').filter({ hasText: incidentTitle }).filter({ hasText: 'Resolved' }).first();
+  const resolvedRow = (incidentId ? page.locator(`.incident-row[data-incident-id="${incidentId}"]`) : page.locator('.incident-row').filter({ hasText: incidentTitle })).filter({ hasText: 'Resolved' }).first();
   let persistedIncident = false;
   try {
     await resolvedRow.waitFor({ timeout: 15_000 });
@@ -280,6 +296,6 @@ try {
   report.failed = failed;
   await writeFile(`${OUT_DIR}/${LABEL}-verification.json`, `${JSON.stringify(report, null, 2)}\n`, 'utf8');
   console.log(`\n${report.passed} checks passed, ${report.failed} failed. Saved ${OUT_DIR}/${LABEL}-verification.json`);
-  await browser.close();
+  await Promise.race([browser.close(), new Promise((resolve) => setTimeout(resolve, 5000))]);
   if (failed > 0) process.exitCode = 1;
 }
