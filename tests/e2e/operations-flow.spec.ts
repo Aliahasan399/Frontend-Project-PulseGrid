@@ -44,12 +44,25 @@ test.describe('alert and incident operations', () => {
     await expect(drawer.locator('.incident-detail-badges')).toContainText('Resolved');
     await expect(drawer.getByText('Incident resolved').first()).toBeVisible();
 
-    // Reload: incident changes persist in IndexedDB.
+    // Resolve writes the workspace to IndexedDB asynchronously. Wait until the persisted
+    // record (not just React state) reports Resolved, then reload to prove persistence.
+    await page.waitForFunction(async (title) => {
+      const record = await new Promise((resolve, reject) => {
+        const request = indexedDB.open('pulsegrid-local', 1);
+        request.onerror = () => reject(request.error);
+        request.onsuccess = () => {
+          const get = request.result.transaction('kv', 'readonly').objectStore('kv').get('pulsegrid.workspace.v1');
+          get.onsuccess = () => resolve(get.result);
+          get.onerror = () => reject(get.error);
+        };
+      });
+      const workspace = record as { incidents?: Array<{ title: string; status: string }> } | undefined;
+      return Boolean(workspace?.incidents?.some((incident) => incident.title === title && incident.status === 'resolved'));
+    }, incidentTitle, { timeout: 10_000 });
     await page.reload();
     await expect(page.getByRole('heading', { name: 'Incident Management', level: 1 })).toBeVisible();
     await page.goto('/incidents');
-    await expect(page.locator('.incident-row').filter({ hasText: incidentTitle }).first()).toBeVisible({ timeout: 15_000 });
-    await expect(page.locator('.incident-row').filter({ hasText: incidentTitle }).first()).toContainText('Resolved');
+    await expect(page.locator('.incident-row').filter({ hasText: incidentTitle }).filter({ hasText: 'Resolved' }).first()).toBeVisible({ timeout: 15_000 });
     expect(pageErrors).toEqual([]);
   });
 

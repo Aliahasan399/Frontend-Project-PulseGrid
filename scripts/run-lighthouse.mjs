@@ -1,5 +1,4 @@
 import { spawn } from 'node:child_process';
-import { mkdir } from 'node:fs/promises';
 
 const URL = 'http://localhost:5173';
 let server = null;
@@ -31,7 +30,7 @@ const routes = [
 ];
 const modes = process.env.LH_MODES ? process.env.LH_MODES.split(',') : ['mobile', 'desktop'];
 
-for (const [route, label] of routes) {
+for (const [route] of routes) {
   for (const mode of modes) {
     const out = `docs/evidence/lighthouse/${route}-${mode}.json`;
     if (mode === 'desktop') {
