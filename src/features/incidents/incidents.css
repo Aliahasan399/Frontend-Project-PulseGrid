@@ -1,0 +1,242 @@
+.incident-toolbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  flex-wrap: wrap;
+  padding: 12px var(--panel-pad);
+  border-bottom: 1px solid var(--border);
+}
+.incident-toolbar .input-wrap {
+  width: min(320px, 100%);
+}
+.incident-filters {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+.inline-select {
+  display: inline-flex;
+}
+.inline-select .select {
+  width: auto;
+  min-width: 136px;
+}
+.incident-list {
+  display: flex;
+  flex-direction: column;
+}
+.incident-list > li {
+  border-bottom: 1px solid var(--border);
+}
+.incident-list > li:last-child {
+  border-bottom: 0;
+}
+.incident-row {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  width: 100%;
+  padding: 13px var(--panel-pad);
+  border: 0;
+  background: transparent;
+  text-align: left;
+  transition: background var(--dur-fast);
+}
+.incident-row:hover {
+  background: var(--surface-hover);
+}
+.incident-row-sev {
+  flex: none;
+  width: 78px;
+  padding-top: 1px;
+}
+.incident-row-main {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+.incident-row-title {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  flex-wrap: wrap;
+  font-size: 13.5px;
+  font-weight: 650;
+  letter-spacing: -0.012em;
+  color: var(--text);
+  line-height: 1.4;
+}
+.incident-row-desc {
+  font-size: 11.5px;
+  line-height: 1.5;
+  color: var(--text-muted);
+  display: -webkit-box;
+  -webkit-line-clamp: 1;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+.incident-row-meta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 3px 11px;
+  font-size: 9.5px;
+  color: var(--text-muted);
+}
+.incident-row-side {
+  flex: none;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 5px;
+}
+.incident-row-updated {
+  font-size: 9.5px;
+  color: var(--text-muted);
+  white-space: nowrap;
+}
+
+.incident-detail {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+.incident-detail-badges {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+.incident-desc {
+  font-size: 13px;
+  line-height: 1.65;
+  color: var(--text-secondary);
+  overflow-wrap: anywhere;
+}
+.incident-link-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+.incident-linked-alert {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  padding: 12px;
+  border-radius: var(--radius-md);
+  border: 1px solid var(--border);
+  background: var(--surface-2);
+  font-size: 12px;
+  line-height: 1.5;
+  color: var(--text-secondary);
+}
+.incident-linked-alert strong {
+  font-size: 12.5px;
+  color: var(--text);
+}
+.incident-section {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding-top: 16px;
+  border-top: 1px solid var(--border);
+}
+.incident-section-title {
+  font-size: 13px;
+  font-weight: 650;
+  letter-spacing: -0.01em;
+}
+.incident-workflow-grid {
+  display: grid;
+  grid-template-columns: minmax(170px, 0.75fr) minmax(0, 1.25fr);
+  gap: 14px;
+  align-items: start;
+}
+.incident-note-form {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.incident-timeline {
+  display: flex;
+  flex-direction: column;
+}
+.incident-timeline-item {
+  position: relative;
+  display: flex;
+  align-items: flex-start;
+  gap: 11px;
+  padding: 0 0 16px 2px;
+}
+.incident-timeline-item::before {
+  content: '';
+  position: absolute;
+  left: 7px;
+  top: 13px;
+  bottom: 0;
+  width: 1px;
+  background: var(--border);
+}
+.incident-timeline-item:last-child::before {
+  display: none;
+}
+.incident-timeline-dot {
+  width: 11px;
+  height: 11px;
+  margin-top: 3px;
+  border-radius: 50%;
+  border: 2px solid var(--accent);
+  background: var(--surface);
+  flex: none;
+  position: relative;
+  z-index: 1;
+}
+.incident-timeline-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 8px;
+}
+.incident-timeline-head strong {
+  font-size: 12px;
+  font-weight: 650;
+  color: var(--text);
+}
+.incident-timeline-head span {
+  font-size: 9.5px;
+  color: var(--text-muted);
+  flex: none;
+}
+.incident-timeline-detail {
+  margin-top: 3px;
+  font-size: 11.5px;
+  line-height: 1.55;
+  color: var(--text-secondary);
+  overflow-wrap: anywhere;
+}
+.incident-timeline-actor {
+  display: block;
+  margin-top: 4px;
+  font-size: 9px;
+  color: var(--text-muted);
+}
+
+@media (max-width: 760px) {
+  .incident-row {
+    flex-wrap: wrap;
+  }
+  .incident-row-sev {
+    width: auto;
+  }
+  .incident-row-side {
+    flex-direction: row;
+    align-items: center;
+    width: 100%;
+    padding-left: 0;
+  }
+  .incident-workflow-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}

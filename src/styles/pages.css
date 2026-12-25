@@ -1,0 +1,75 @@
+/* Cross-page refinements and small utilities that do not belong to a single feature. */
+
+.page-title {
+  text-wrap: balance;
+}
+
+.page-sub {
+  text-wrap: pretty;
+}
+
+.panel-title,
+.metric-value,
+.dialog-title {
+  text-wrap: pretty;
+}
+
+/* Native search inputs use a platform clear button that clashes with custom controls. */
+input[type='search']::-webkit-search-cancel-button {
+  -webkit-appearance: none;
+  appearance: none;
+}
+
+/* Keep long inline code from forcing horizontal page overflow on mobile. */
+.mono {
+  overflow-wrap: anywhere;
+}
+
+.page .table-wrap {
+  max-width: 100%;
+}
+
+.page .panel {
+  overflow-wrap: break-word;
+}
+
+button,
+a,
+summary,
+input,
+select,
+textarea {
+  touch-action: manipulation;
+}
+
+::placeholder {
+  opacity: 0.85;
+}
+
+/* Details summary as a button-like disclosure. */
+details > summary:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+@media (max-width: 720px) {
+  .page {
+    gap: 12px;
+  }
+  .page-head {
+    align-items: flex-start;
+  }
+  .page-title {
+    font-size: 23px;
+  }
+  .panel-head {
+    flex-wrap: wrap;
+  }
+  .panel-actions {
+    width: 100%;
+    justify-content: flex-start;
+  }
+  .panel-foot {
+    font-size: 11px;
+  }
+}

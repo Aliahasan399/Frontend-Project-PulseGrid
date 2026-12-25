@@ -4,24 +4,34 @@ import './styles/tokens.css';
 import './styles/base.css';
 import './styles/components.css';
 import './styles/shell.css';
+import './styles/pages.css';
 import { StrictMode } from 'react';
 import { createRoot } from 'react-dom/client';
+import { BrowserRouter } from 'react-router-dom';
+import App from './App';
+import { PreferencesProvider } from './stores/PreferencesContext';
+import { StreamProvider } from './stores/StreamProvider';
+import { ToastProvider } from './stores/ToastContext';
+import { UIProvider } from './stores/UIContext';
+import { WorkspaceProvider } from './stores/WorkspaceProvider';
 
-const root = document.getElementById('root');
-if (!root) throw new Error('Root element #root was not found');
+const rootElement = document.getElementById('root');
+if (!rootElement) throw new Error('Root element #root was not found');
 
-createRoot(root).render(
+createRoot(rootElement).render(
   <StrictMode>
-    <main className="page">
-      <div className="panel" style={{ padding: 24, maxWidth: 560, margin: '48px auto' }}>
-        <p className="eyebrow">Foundation build</p>
-        <h1 className="page-title" style={{ marginTop: 8 }}>
-          PulseGrid is initialising.
-        </h1>
-        <p className="page-sub">
-          Workspace tooling, design tokens and shell styles are in place. The real-time engine is next.
-        </p>
-      </div>
-    </main>
+    <BrowserRouter>
+      <PreferencesProvider>
+        <ToastProvider>
+          <StreamProvider>
+            <WorkspaceProvider>
+              <UIProvider>
+                <App />
+              </UIProvider>
+            </WorkspaceProvider>
+          </StreamProvider>
+        </ToastProvider>
+      </PreferencesProvider>
+    </BrowserRouter>
   </StrictMode>,
 );

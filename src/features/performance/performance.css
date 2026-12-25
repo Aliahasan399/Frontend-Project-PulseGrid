@@ -1,0 +1,209 @@
+.lab-layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1.65fr) minmax(310px, 1fr);
+  gap: 14px;
+  align-items: start;
+}
+.lab-config-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 14px;
+}
+.lab-config-grid .span-2 {
+  grid-column: 1 / -1;
+}
+.lab-controls {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+  margin-top: 16px;
+  padding-top: 14px;
+  border-top: 1px solid var(--border);
+}
+.lab-config-summary {
+  display: flex;
+  align-items: center;
+  gap: 5px 12px;
+  flex-wrap: wrap;
+  font-size: 10px;
+  color: var(--text-muted);
+}
+.lab-progress {
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+  margin-top: 14px;
+  padding: 12px;
+  border-radius: var(--radius-md);
+  border: 1px solid var(--border);
+  background: var(--surface-2);
+  font-size: 10.5px;
+  color: var(--text-muted);
+}
+.lab-layers {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+.lab-layers li {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+}
+.lab-layer-icon {
+  display: grid;
+  place-items: center;
+  width: 30px;
+  height: 30px;
+  border-radius: 9px;
+  border: 1px solid var(--border);
+  background: var(--surface-2);
+  color: var(--accent);
+  flex: none;
+}
+.lab-layers strong {
+  display: block;
+  font-size: 12px;
+  font-weight: 650;
+  color: var(--text);
+  line-height: 1.4;
+}
+.lab-layers p {
+  margin-top: 2px;
+  font-size: 11.5px;
+  line-height: 1.5;
+  color: var(--text-muted);
+}
+.lab-metrics {
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+}
+.lab-results-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 14px;
+  align-items: start;
+}
+.lab-stat-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 1px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  background: var(--border);
+  overflow: hidden;
+}
+.lab-stat-grid > div {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  padding: 10px 11px;
+  background: var(--surface-2);
+  min-width: 0;
+}
+.lab-stat-grid strong {
+  font-size: 16px;
+  font-weight: 600;
+  letter-spacing: -0.025em;
+  color: var(--text);
+  line-height: 1.25;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.lab-stat-grid strong.tone-critical {
+  color: var(--critical);
+}
+.lab-stat-grid small {
+  font-size: 10px;
+  line-height: 1.35;
+  color: var(--text-muted);
+  overflow-wrap: anywhere;
+}
+.lab-notes {
+  margin-top: 12px;
+  padding: 10px 12px;
+  border-radius: var(--radius-md);
+  border: 1px solid var(--border);
+  background: var(--surface-2);
+  font-size: 11.5px;
+  color: var(--text-secondary);
+}
+.lab-notes summary {
+  cursor: pointer;
+  font-weight: 600;
+  color: var(--text);
+}
+.lab-notes ul {
+  margin-top: 8px;
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  padding-left: 16px;
+  list-style: disc;
+  color: var(--text-muted);
+  line-height: 1.5;
+}
+.lab-charts {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 14px;
+  align-items: start;
+}
+.lab-history-table {
+  min-width: 1060px;
+}
+.lab-history-table td {
+  height: 46px;
+}
+.lab-method {
+  display: flex;
+  align-items: flex-start;
+  gap: 9px;
+  padding: 12px 14px;
+  border-radius: var(--radius-md);
+  border: 1px dashed var(--border-strong);
+  background: var(--surface);
+  color: var(--text-muted);
+  font-size: 11.5px;
+  line-height: 1.6;
+}
+.lab-method svg {
+  flex: none;
+  margin-top: 2px;
+  color: var(--accent);
+}
+.lab-method strong {
+  color: var(--text-secondary);
+  font-weight: 650;
+}
+
+@media (max-width: 1220px) {
+  .lab-layout {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .lab-metrics {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+@media (max-width: 980px) {
+  .lab-results-grid,
+  .lab-charts {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+@media (max-width: 640px) {
+  .lab-config-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .lab-config-grid .span-2 {
+    grid-column: auto;
+  }
+  .lab-stat-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .lab-controls .btn-group {
+    width: 100%;
+  }
+}

@@ -493,6 +493,7 @@ export interface BenchmarkSample {
   receivedRate: number;
   processedRate: number;
   aggregatedRate: number;
+  p50Us: number;
   p95Us: number;
   bufferUtilization: number;
   dropped: number;

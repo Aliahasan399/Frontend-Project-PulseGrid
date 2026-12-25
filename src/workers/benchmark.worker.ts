@@ -145,6 +145,7 @@ function buildProgress(run: ActiveRun, now: number): BenchmarkProgress {
     receivedRate: round(receivedRate, 0),
     processedRate: round(processedRate, 0),
     aggregatedRate: round(aggregatedRate, 2),
+    p50Us: round(p50, 2),
     p95Us: round(p95, 2),
     bufferUtilization: round(run.lastTickPeakUtilization, 4),
     dropped: run.dropped,

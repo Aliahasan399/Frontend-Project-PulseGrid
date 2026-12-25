@@ -211,7 +211,7 @@ export class StreamService {
       const now = message.frame.aggregate;
       const point: AggregatePoint = {
         t: message.timestamp,
-        throughput: message.rates.processed > 0 ? message.rates.processed : now.rps,
+        throughput: message.rates.processed,
         marketIndex: now.marketIndex,
         cpu: now.cpu,
         memory: now.memory,
