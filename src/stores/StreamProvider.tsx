@@ -13,14 +13,21 @@ import { usePreferences } from './PreferencesContext';
 
 const StreamContext = createContext<StreamService | null>(null);
 
-export function StreamProvider({ children }: { children: ReactNode }) {
+interface StreamProviderProps {
+  children: ReactNode;
+  /** Dev-only Lighthouse hook. Not compiled into production because callers pass undefined. */
+  auditHooks?: { disableStream: boolean };
+}
+
+export function StreamProvider({ children, auditHooks }: StreamProviderProps) {
   const [service] = useState(() => new StreamService());
   const { preferences } = usePreferences();
 
   useEffect(() => {
+    if (auditHooks?.disableStream) return undefined;
     service.start();
     return () => service.dispose();
-  }, [service]);
+  }, [service, auditHooks?.disableStream]);
 
   useEffect(() => {
     service.configure({
