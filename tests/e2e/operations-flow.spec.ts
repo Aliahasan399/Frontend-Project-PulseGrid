@@ -32,6 +32,8 @@ test.describe('alert and incident operations', () => {
     const drawer = page.getByRole('dialog');
     await expect(drawer).toBeVisible();
     await expect(drawer.getByText('Linked alert')).toBeVisible();
+    const incidentId = (await page.locator('.incident-row[data-incident-id]').filter({ hasText: incidentTitle }).first().getAttribute('data-incident-id')) ?? '';
+    expect(incidentId).toMatch(/^inc_/);
 
     await drawer.getByLabel('Assigned owner').selectOption('Maya Chen');
     await drawer.getByLabel('Investigation note').fill('Confirmed synthetic CPU saturation during the traffic surge.');
@@ -62,7 +64,7 @@ test.describe('alert and incident operations', () => {
     await page.reload();
     await expect(page.getByRole('heading', { name: 'Incident Management', level: 1 })).toBeVisible();
     await page.goto('/incidents');
-    await expect(page.locator('.incident-row').filter({ hasText: incidentTitle }).filter({ hasText: 'Resolved' }).first()).toBeVisible({ timeout: 15_000 });
+    await expect(page.locator(`.incident-row[data-incident-id="${incidentId}"]`)).toContainText('Resolved', { timeout: 15_000 });
     expect(pageErrors).toEqual([]);
   });
 
