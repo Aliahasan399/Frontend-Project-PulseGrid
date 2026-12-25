@@ -320,7 +320,7 @@ Executed on the final tree and in GitHub Actions (see `docs/PRODUCTION_VERIFICAT
 | GitHub Actions CI | `.github/workflows/ci.yml` | quality job + E2E matrix (chromium, firefox, webkit) ? see run links in `docs/PRODUCTION_VERIFICATION.md` |
 | Accessibility | included in E2E (`responsive-a11y.spec.ts`) | 0 serious/critical WCAG 2.1 A/AA axe violations on 10 routes (dark) and 3 routes (light) in Chrome, Edge, Firefox, WebKit |
 | Responsive | included in E2E | no page-level horizontal overflow at 390?844 or 768?1024 across 10 routes |
-| Public deployment | `node scripts/verify-deployment.mjs` | 40 checks passed against GitHub Pages |
+| Public deployment | `node scripts/verify-deployment.mjs` | 41 checks passed, 0 failed against GitHub Pages |
 | Dependency audit | `pnpm audit` | 0 vulnerabilities |
 | Secret scan | `gitleaks detect` | 0 leaks |
 | Real benchmark | `pnpm benchmark` | v1 and v2 runs recorded, 0 page errors |
