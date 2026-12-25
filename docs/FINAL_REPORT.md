@@ -137,10 +137,10 @@ Three candidates evaluated: **TraceForge — API Contract & Debugging Workbench*
 ## K. Git status
 
 - **Branch:** `main`; remote `origin` → https://github.com/Aliahasan399/Frontend-Project-PulseGrid.git.
-- **Commits in this release pass (oldest ? newest):** `61cef34` Pages release + CI workflows; `5d9c858` base-path scoping + deployment verifier; `5ddd8f0` metric rename + cross-browser hardening; `f382b8f` benchmark v2 + touch targets; `84785e4` Lighthouse runner; `8cb146f` incident E2E wait + lint fix; `04031ff` stable incident id + docs; `6f5961c` E2E by incident id; `d25cad2` final production report; `776b61f` deployment verifier by stable id (41/41 checks); `722e3f5` 41-check evidence + cross-browser/security/Lighthouse docs; `1540268` (final release commit; docs-only changes since `722e3f5`) records final green CI/deploy links.
+- **Commits in this release pass (oldest ? newest):** `61cef34` Pages release + CI workflows; `5d9c858` base-path scoping + deployment verifier; `5ddd8f0` metric rename + cross-browser hardening; `f382b8f` benchmark v2 + touch targets; `84785e4` Lighthouse runner; `8cb146f` incident E2E wait + lint fix; `04031ff` stable incident id + docs; `6f5961c` E2E by incident id; `d25cad2` final production report; `776b61f` deployment verifier by stable id (41/41 checks); `722e3f5` 41-check evidence + cross-browser/security/Lighthouse docs; `420943e` (final release commit; docs-only changes since `722e3f5`) records final green CI/deploy links.
 - **Push status:** every commit pushed to `origin/main`; no force-push, no history rewrite, no PR required (direct push permitted on the repository).
 - **Working tree:** clean after the final commit (verify with `git status`).
-- **Latest CI/deploy runs:** CI [51785322745](https://github.com/Aliahasan399/Frontend-Project-PulseGrid/actions/runs/51785322745) and Deploy [51785322760](https://github.com/Aliahasan399/Frontend-Project-PulseGrid/actions/runs/51785322760) ? both **success** on `1540268`; local `HEAD` and `origin/main` both at `1540268`.
+- **Latest CI/deploy runs:** CI [51786084707](https://github.com/Aliahasan399/Frontend-Project-PulseGrid/actions/runs/51786084707) and Deploy [51786084598](https://github.com/Aliahasan399/Frontend-Project-PulseGrid/actions/runs/51786084598) ? both **success** on `420943e`; local `HEAD` and `origin/main` both at `420943e`.
 - **Deployment:** live on GitHub Pages (not a release tag; no GitHub Release created).
 
 ## L. Remaining actions
